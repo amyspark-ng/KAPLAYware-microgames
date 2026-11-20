@@ -1,0 +1,13 @@
+{
+	"compilerOptions": {
+		"types": ["vite/client"],
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"target": "esnext",
+		"module": "nodenext",
+		"moduleResolution": "nodenext"
+	},
+	"include": [
+		"src/**/*.ts"
+	]
+}
