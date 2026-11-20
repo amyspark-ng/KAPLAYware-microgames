@@ -7,3 +7,5 @@ k.setVolume(1);
 k.onLoad(() => {
 	const microScene = createMicroScene(k, 800, 600);
 });
+
+// what
