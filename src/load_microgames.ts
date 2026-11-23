@@ -1,5 +1,5 @@
+import Microgame from "./core/types/microgame.ts";
 import k from "./kaplay.ts";
-import Microgame from "../../types/microgame.ts";
 
 k.loadRoot("./"); // A good idea for Itch.io publishing later
 k.loadSprite("bean", "sprites/bean.png");
@@ -17,9 +17,8 @@ const author = "amyspark-ng";
 const id = "get";
 
 const loaders = import.meta.glob<{ default: Microgame; }>(
-	"../../authors/*/*/main.js",
+	"../authors/*/*/main.js",
 );
 
-const load = loaders[`../../authors/${author}/${id}/main.js`];
-const microgame = (await load()).default;
-console.log(microgame);
+const load = loaders[`../authors/${author}/${id}/main.js`];
+export const microgame = (await load()).default;

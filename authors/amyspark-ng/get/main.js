@@ -1,4 +1,4 @@
-import createMicrogame from "../../../functions/createMicrogame";
+import createMicrogame from "../../../src/core/createMicrogame";
 
 export default createMicrogame({
 	author: "amyspark-ng",
@@ -10,5 +10,6 @@ export default createMicrogame({
 	input: "arrowkeys",
 	urlPrefix: "",
 	start(ctx) {
+		ctx.debug.log("HELLO!!");
 	},
 });
