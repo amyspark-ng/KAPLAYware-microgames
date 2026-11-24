@@ -1,0 +1,29 @@
+import { Asset, SoundData, SpriteData } from "kaplay";
+import { loadAPIs } from "../api.ts";
+import PKAPLAYCtx from "./pluggedKaplay.ts";
+
+/** The allowed load functions */
+export type LoadContext = Pick<PKAPLAYCtx, typeof loadAPIs[number]> & {
+	/**
+	 * Ignores the urlPrefix of your game and loads a sprite found in `/public/shared/sprites/`
+	 *
+	 * @param url The path to the sprite (eg: "cake.png")
+	 * @example
+	 * ```js
+	 * ctx.loadSharedSprite("cake", "cake.png");
+	 * ```
+	 */
+	loadSharedSprite(name: string, url: string): Asset<SpriteData>;
+	/**
+	 * Ignores the urlPrefix of your game and loads a sound found in `/public/shared/sounds/`
+	 *
+	 * @param url The path to the sprite (eg: "burp.mp3")
+	 * @example
+	 * ```js
+	 * ctx.loadSharedSound("burp", "burp.mp3");
+	 * ```
+	 */
+	loadSharedSound(name: string, url: string): Asset<SoundData>;
+};
+
+export default LoadContext;

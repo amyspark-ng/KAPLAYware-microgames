@@ -8,7 +8,8 @@ export default createMicrogame({
 	prompt: "GET!",
 	duration: 6,
 	input: "arrowkeys",
-	urlPrefix: "",
+	hideCursor: true,
+	iconPath: "",
 	start(ctx) {
 		ctx.add([
 			ctx.sprite("@bean"),

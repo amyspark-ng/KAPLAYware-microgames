@@ -152,3 +152,17 @@ export const gameAPIs = [
 	"loop",
 	"wait",
 ] as const;
+
+export const loadAPIs = [
+	"loadCrew",
+	"loadSprite",
+	"loadSpriteAtlas",
+	"loadAseprite",
+	"loadJSON",
+	"loadSound",
+	"loadFont",
+	"loadBitmapFont",
+	"loadShader",
+	"loadShaderURL",
+	"load",
+] as const;

@@ -1,4 +1,4 @@
-import { mergeWithRef, pickKeysInObj } from "../../utils.ts";
+import { getGameKey, mergeWithRef, pickKeysInObj } from "../../utils.ts";
 import { gameAPIs } from "../api.ts";
 import Microgame from "../types/microgame.ts";
 import { MicrogameContext } from "../types/MicrogameContext.ts";
@@ -16,6 +16,8 @@ import { MicroScene } from "./MicroScene.ts";
  * @returns
  */
 export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScene: MicroScene, microAct: MicroAct, microDirector: MicroDirector): MicrogameContext {
+	const gameKey = getGameKey(game);
+
 	return {
 		...pickKeysInObj(k, [...gameAPIs]),
 		// modified functions
@@ -83,12 +85,11 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 
 		// If spr starts with "@" the ID rule will be ignored
 		sprite: (spr, opt) => {
-			const id = `${game.author}-${game.id}`;
 			// don't modify spr, keep its value, only change on set
 			let realspr = spr;
 			if (typeof spr == "string") {
 				if (spr.startsWith("@")) realspr = spr.slice(1);
-				else realspr = `${id}-${spr}`;
+				else realspr = `${gameKey}-${spr}`;
 			}
 
 			const spriteComp = k.sprite(realspr, opt);
@@ -101,7 +102,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 
 				set sprite(val: string) {
 					if (val.startsWith("@")) spriteComp.sprite = val.slice(1);
-					else spriteComp.sprite = `${id}-${val}`;
+					else spriteComp.sprite = `${gameKey}-${val}`;
 				},
 			});
 		},

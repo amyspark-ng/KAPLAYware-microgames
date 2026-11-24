@@ -79,3 +79,5 @@ export function confettiPlug(k: KAPLAYCtx) {
 		},
 	};
 }
+
+export default confettiPlug;

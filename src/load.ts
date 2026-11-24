@@ -1,4 +1,5 @@
 import CONFIG from "./config.ts";
+import createLoadContext from "./core/functions/createLoad.ts";
 import Microgame from "./core/types/microgame.ts";
 import k from "./kaplay.ts";
 
@@ -19,4 +20,10 @@ if (!load) {
 }
 
 const microgame = (await load()).default;
+const loadCtx = createLoadContext(k, microgame);
+if (microgame.load) {
+	k.loadRoot(microgame.urlPrefix);
+	await k.load(microgame.load(loadCtx));
+	k.loadRoot("./");
+}
 CONFIG.microgames.push(microgame);

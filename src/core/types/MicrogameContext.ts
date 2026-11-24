@@ -16,3 +16,5 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	finishGame(): void;
 	onTimeout: MicroDirector["onTimeout"];
 };
+
+export default MicrogameContext;

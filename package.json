@@ -1,5 +1,5 @@
 {
-	"name": "kaplayware",
+	"name": "kaplayware-microgames",
 	"type": "module",
 	"scripts": {
 		"build": "vite build",
@@ -9,6 +9,7 @@
 		"check": "tsc"
 	},
 	"dependencies": {
+		"@kaplayjs/crew": "^2.1.0",
 		"kaplay": "github:kaplayjs/kaplay#master"
 	},
 	"devDependencies": {
