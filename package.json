@@ -4,6 +4,7 @@
 	"scripts": {
 		"build": "vite build",
 		"dev": "node scripts/dev.js",
+		"new": "node scripts/new.js",
 		"preview": "vite preview",
 		"zip": "npm run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/.DS_Store\"",
 		"check": "tsc"

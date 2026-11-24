@@ -33,7 +33,7 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 		if (loader === "loadSharedSprite") {
 			loadCtx.loadSharedSprite = (name, url) => {
 				k.loadRoot("./");
-				const result = k.loadSprite(`${getGameKey(game)}-${name}`, `public/shared/sprites/${url}`);
+				const result = k.loadSprite(`${getGameKey(game)}-${name}`, `shared/sprites/${url}`);
 				k.loadRoot(game.urlPrefix);
 				return result;
 			};
@@ -41,7 +41,7 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 		else if (loader === "loadSharedSound") {
 			loadCtx.loadSharedSound = (name, url) => {
 				k.loadRoot("./");
-				const result = k.loadSound(`${getGameKey(game)}-${name}`, `public/shared/sounds/${url}`);
+				const result = k.loadSound(`${getGameKey(game)}-${name}`, `shared/sounds/${url}`);
 				k.loadRoot(game.urlPrefix);
 				return result;
 			};
