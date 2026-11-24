@@ -1,6 +1,6 @@
 import { KAPLAYCtx } from "kaplay";
-import mulfokPlug from "../plugins/mulfok";
-import { confettiPlug } from "../plugins/confetti";
+import mulfokPlug from "../plugins/mulfok.ts";
+import { confettiPlug } from "../plugins/confetti.ts";
 
 type MulfokPlug = ReturnType<typeof mulfokPlug>;
 type ConfettiPlug = ReturnType<typeof confettiPlug>;

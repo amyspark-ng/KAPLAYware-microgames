@@ -10,4 +10,8 @@ export default defineConfig({
 		// disable this for low bundle sizes
 		sourcemap: true,
 	},
+	define: {
+		"import.meta.env.AUTHOR": JSON.stringify(process.env.AUTHOR ?? ""),
+		"import.meta.env.ID": JSON.stringify(process.env.ID ?? ""),
+	},
 });

@@ -1,4 +1,4 @@
-import createMicrogame from "../../../src/core/createMicrogame";
+import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
 	author: "amyspark-ng",
@@ -10,6 +10,16 @@ export default createMicrogame({
 	input: "arrowkeys",
 	urlPrefix: "",
 	start(ctx) {
-		ctx.debug.log("HELLO!!");
+		ctx.add([
+			ctx.sprite("@bean"),
+			ctx.pos(0),
+		]);
+
+		ctx.add([
+			ctx.text("GET!"),
+			ctx.pos(ctx.center()),
+			ctx.anchor("center"),
+			ctx.color(ctx.mulfok.VOID_VIOLET),
+		]);
 	},
 });
