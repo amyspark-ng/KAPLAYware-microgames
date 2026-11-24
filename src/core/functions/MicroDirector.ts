@@ -1,0 +1,107 @@
+import { KEvent, KEventController } from "kaplay";
+import Microgame from "../types/microgame.ts";
+import PKAPLAYCtx from "../types/pluggedKaplay.ts";
+
+/**
+ * Is the object that manages all of the WARE-related actions
+ */
+export interface MicroDirector {
+	timeoutKEvent: KEvent;
+	finishKEvent: KEvent<["win" | "lose"]>;
+
+	lastGameResult: "win" | "lose";
+	finished: boolean;
+	/** How many times have the hearts turned, doesn't get reduced when you lose unlike progress */
+	heartTurns: number;
+	/** How many times have you progressed UP until boss */
+	progress: number;
+	score: number;
+	timeLeft: number;
+	speed: number;
+	lives: number;
+	/** The next time you'll speed up */
+	nextSpeedUpScore: number;
+	microgameHat: Microgame[];
+	gamesAvailable: Microgame[];
+
+	reset(): void;
+	getGameFromHat(): void;
+	onTimeout(action: () => void): KEventController;
+	onFinish(action: (result: "win" | "lose") => void): KEventController;
+	lose(): void;
+	win(): void;
+	speedUp(): void;
+}
+
+/**
+ * Create a {@link MicroDirector `MicroDirector`}
+ * @param k
+ * @param passedGames
+ * @returns
+ */
+export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[]): MicroDirector {
+	const microDirector: MicroDirector = {
+		timeoutKEvent: new k.KEvent(),
+		finishKEvent: new k.KEvent(),
+
+		lastGameResult: undefined as unknown as any,
+
+		heartTurns: 0,
+		progress: 0,
+		score: 0,
+		timeLeft: 0,
+		speed: 0,
+		lives: 0,
+		nextSpeedUpScore: 0,
+		finished: true,
+		gamesAvailable: [...passedGames],
+		microgameHat: [],
+
+		reset() {
+			this.timeoutKEvent.clear();
+			this.finishKEvent.clear();
+			this.finished = false;
+			this.timeLeft = undefined as unknown as any;
+			this.lastGameResult = undefined as unknown as any;
+		},
+
+		getGameFromHat() {
+			if (this.microgameHat.length == 0) this.microgameHat = [...this.gamesAvailable];
+			const game = k.choose(this.microgameHat);
+			this.microgameHat.splice(this.microgameHat.indexOf(game), 1);
+			return game;
+		},
+
+		onTimeout(action: () => void) {
+			return this.timeoutKEvent.add(action);
+		},
+
+		onFinish(action: (result: "win" | "lose") => void) {
+			return this.finishKEvent.add(action);
+		},
+
+		lose() {
+			this.progress--;
+			this.lives--;
+		},
+
+		win() {
+			this.score++;
+			this.progress++;
+		},
+
+		speedUp() {
+			this.nextSpeedUpScore += 2;
+			if (this.speed < 1.3) {
+				this.speed += k.rand(0.015, 0.02);
+			}
+			else {
+				this.speed += k.rand(0.0025, 0.005);
+			}
+		},
+	};
+
+	return microDirector;
+}
+
+export default createMicroDirector;

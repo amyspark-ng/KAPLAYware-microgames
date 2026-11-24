@@ -1,0 +1,159 @@
+import { mergeWithRef, pickKeysInObj } from "../../utils.ts";
+import { gameAPIs } from "../api.ts";
+import Microgame from "../types/microgame.ts";
+import { MicrogameContext } from "../types/MicrogameContext.ts";
+import PKAPLAYCtx from "../types/pluggedKaplay.ts";
+import { MicroAct } from "./MicroAct.ts";
+import { MicroDirector } from "./MicroDirector.ts";
+import { MicroScene } from "./MicroScene.ts";
+
+/**
+ * Returns a {@link MicrogameContext `MicrogameContext`}
+ * @param k
+ * @param microScene
+ * @param microAct
+ * @param game
+ * @returns
+ */
+export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScene: MicroScene, microAct: MicroAct, microDirector: MicroDirector): MicrogameContext {
+	return {
+		...pickKeysInObj(k, [...gameAPIs]),
+		// modified functions
+		add: (comps) => microAct.root.add(comps),
+		get: (tag, opts) => microAct.root.get(tag, opts),
+		width: () => microScene.width,
+		height: () => microScene.height,
+		center: () => k.vec2(microScene.width / 2, microScene.height / 2),
+		opacity(o) {
+			const comp = k.opacity(o);
+			return {
+				...comp,
+				fadeOut(time: number, easeFunc = k.easings.linear) {
+					return microAct.root.tween(
+						this.opacity,
+						0,
+						time,
+						(a) => this.opacity = a,
+						easeFunc,
+					);
+				},
+				fadeIn(time: number, easeFunc = k.easings.linear) {
+					return microAct.root.tween(
+						0,
+						this.opacity,
+						time,
+						(a) => this.opacity = a,
+						easeFunc,
+					);
+				},
+			};
+		},
+
+		getCamRot: () => microAct.microScene.camera.angle,
+		setCamRot: (val: number) => microAct.microScene.camera.angle = val,
+		getCamPos: () => microAct.microScene.camera.pos,
+		setCamPos: (val) => microAct.microScene.camera.pos = k.vec2(val as any),
+		getCamScale: () => microAct.microScene.camera.scale,
+		setCamScale: (val) => microAct.microScene.camera.scale = k.vec2(val as any),
+		shake: (val: number = 12) => microAct.microScene.camera.shake += val,
+		addConfetti: (opt) => {
+			const confetti = k.addConfetti(opt);
+			if (microAct.root.exists()) confetti.parent = microAct.root;
+			else confetti.destroy();
+			return confetti;
+		},
+		flash(flashColor, fadeOutTime) {
+			const obj = microAct.root.add([
+				microAct.ctx.rect(microAct.ctx.width() * 2, microAct.ctx.height() * 2),
+				microAct.ctx.color(flashColor),
+				microAct.ctx.opacity(),
+				microAct.ctx.z(99999999),
+				microAct.ctx.fixed(),
+			]);
+			const tween = microAct.root.tween(1, 0, fadeOutTime, (p) => obj.opacity = p);
+			return tween;
+		},
+
+		time() {
+			return microAct.engine.time;
+		},
+		tween: microAct.root.tween,
+		loop: microAct.root.loop,
+		wait: microAct.root.wait,
+
+		// If spr starts with "@" the ID rule will be ignored
+		sprite: (spr, opt) => {
+			const id = `${game.author}-${game.id}`;
+			// don't modify spr, keep its value, only change on set
+			let realspr = spr;
+			if (typeof spr == "string") {
+				if (spr.startsWith("@")) realspr = spr.slice(1);
+				else realspr = `${id}-${spr}`;
+			}
+
+			const spriteComp = k.sprite(realspr, opt);
+
+			return mergeWithRef(spriteComp, {
+				get sprite() {
+					// @ts-ignore
+					return spr;
+				},
+
+				set sprite(val: string) {
+					if (val.startsWith("@")) spriteComp.sprite = val.slice(1);
+					else spriteComp.sprite = `${id}-${val}`;
+				},
+			});
+		},
+
+		getSprite: (name) => k.getSprite(name.startsWith("@") ? name.slice(1) : `${name}-${name}`),
+
+		drawSprite: (opt) => {
+			const id = `${game.author}-${game.id}`;
+
+			return k.drawSprite({
+				...opt,
+				sprite: typeof opt.sprite == "string" ? (opt.sprite.startsWith("@") ? opt.sprite.slice(1) : `${id}-${opt.sprite}`) : opt.sprite,
+			});
+		},
+
+		// all the functions that need the game to exist
+		play: (src, options) => {
+			const id = `${game.author}-${game.id}`;
+			src = typeof src == "string" ? (src.startsWith("@") ? src : `${id}-${src}`) : src;
+			const sound = microAct.engine.play(src, options);
+			return sound;
+		},
+		// # Microgame specific functions here
+		// These would not be on the KAPLAYCtx
+
+		get speed() {
+			return microDirector.speed;
+		},
+
+		timeLeft() {
+			return microDirector.timeLeft;
+		},
+
+		get lives() {
+			return microDirector.lives;
+		},
+		setResult(result) {
+			microDirector.lastGameResult = result;
+		},
+
+		getResult() {
+			return microDirector.lastGameResult;
+		},
+		onTimeout(action) {
+			return microDirector.onTimeout(action);
+		},
+
+		finishGame() {
+			microDirector.finished = true;
+			microDirector.finishKEvent.trigger(microDirector.lastGameResult);
+		},
+	};
+}
+
+export default createMicrogameContext;
