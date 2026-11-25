@@ -31,9 +31,9 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 
 	for (const loader of loaders) {
 		if (loader === "loadSharedSprite") {
-			loadCtx.loadSharedSprite = (name, url) => {
+			loadCtx.loadSharedSprite = (name, url, opt) => {
 				k.loadRoot("./");
-				const result = k.loadSprite(`${getGameKey(game)}-${name}`, `shared/sprites/${url}`);
+				const result = k.loadSprite(`${getGameKey(game)}-${name}`, `shared/sprites/${url}`, opt);
 				k.loadRoot(game.urlPrefix);
 				return result;
 			};

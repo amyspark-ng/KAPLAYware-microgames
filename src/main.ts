@@ -87,7 +87,12 @@ k.onLoad(() => {
 
 	const pauseScreen = k.add([k.z(100), k.opacity()]);
 	pauseScreen.onDraw(() => {
-		const width = k.formatText({ text: game.prompt }).width / 2;
+		const subtext = state == "FINISHED" ? (microDirector.lastGameResult == "win" ? "FINISHED :)" : "FINISHED :(") : state;
+		const realWidth = Math.max(
+			k.formatText({ text: game.prompt }).width,
+			k.formatText({ text: game.author, size: 35 }).width,
+			k.formatText({ text: subtext, size: 35 }).width,
+		) * 1.1;
 
 		k.drawRect({
 			width: k.width(),
@@ -97,7 +102,7 @@ k.onLoad(() => {
 		});
 
 		k.drawRect({
-			width: width * 2 * 1.25,
+			width: realWidth,
 			height: 150,
 			pos: k.center(),
 			anchor: "center",
@@ -124,12 +129,12 @@ k.onLoad(() => {
 		k.drawSprite({
 			sprite: `${getGameKey(game)}-icon`,
 			opacity: pauseScreen.opacity,
-			pos: k.center().add(width, 0),
+			pos: k.center().add(k.formatText({ text: game.prompt }).width / 2, 0),
 			anchor: "center",
 		});
 
 		k.drawText({
-			text: state,
+			text: subtext,
 			size: 35,
 			opacity: pauseScreen.opacity,
 			pos: k.center().add(0, 40),

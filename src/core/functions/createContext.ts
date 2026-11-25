@@ -110,11 +110,9 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 		getSprite: (name) => k.getSprite(name.startsWith("@") ? name.slice(1) : `${name}-${name}`),
 
 		drawSprite: (opt) => {
-			const id = `${game.author}-${game.id}`;
-
 			return k.drawSprite({
 				...opt,
-				sprite: typeof opt.sprite == "string" ? (opt.sprite.startsWith("@") ? opt.sprite.slice(1) : `${id}-${opt.sprite}`) : opt.sprite,
+				sprite: typeof opt.sprite == "string" ? (opt.sprite.startsWith("@") ? opt.sprite.slice(1) : `${getGameKey(game)}-${opt.sprite}`) : opt.sprite,
 			});
 		},
 
