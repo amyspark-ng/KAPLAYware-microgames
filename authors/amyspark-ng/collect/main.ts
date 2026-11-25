@@ -192,7 +192,7 @@ export default createMicrogame({
 					}
 
 					ctx.wait(1 / ctx.speed, () => {
-						ctx.finishGame();
+						if (ctx.timeLeft() < 1) ctx.finishGame();
 					});
 				}
 			}
@@ -213,7 +213,7 @@ export default createMicrogame({
 				});
 
 				ctx.wait(1 / ctx.speed, () => {
-					ctx.finishGame();
+					if (ctx.timeLeft() < 1) ctx.finishGame();
 				});
 			}
 		});

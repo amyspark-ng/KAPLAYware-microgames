@@ -53,7 +53,7 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[]): Mi
 		speed: 1,
 		lives: 4,
 		nextSpeedUpScore: undefined,
-		finished: true,
+		finished: false,
 		gamesAvailable: [...passedGames],
 		microgameHat: [],
 
