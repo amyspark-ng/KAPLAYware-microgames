@@ -34,6 +34,8 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	/**
 	 * Data stored from the last time the game was played.
 	 *
+	 * @param gameKey The gameKey of the microgame you want to get the data of. (default: your own game's key)
+	 *
 	 * @example
 	 * ```js
 	 * // If this is true-ish, we'll know the last time the game was played you set some data, so now we know the game has been played before.
@@ -41,8 +43,13 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 * 		// Change little background detail
 	 * }
 	 * ```
+	 *
+	 * ```js
+	 * // The data of "amyspark-ng:sort"
+	 * const sortsData = ctx.getStoredData("amyspark-ng:sort")
+	 * ```
 	 */
-	getStoredData(): any;
+	getStoredData(gameKey?: string): any;
 	onTimeout: MicroDirector["onTimeout"];
 };
 

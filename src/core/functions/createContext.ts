@@ -156,8 +156,8 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			microDirector.gamesData[gameKey] = data;
 		},
 
-		getStoredData() {
-			return microDirector.gamesData[gameKey];
+		getStoredData(key = gameKey) {
+			return microDirector.gamesData[key];
 		},
 	};
 }
