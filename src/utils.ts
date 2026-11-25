@@ -1,3 +1,4 @@
+import { Color } from "kaplay";
 import Microgame from "./core/types/microgame.ts";
 
 /**

@@ -5,6 +5,18 @@ import confettiPlug from "./core/plugins/confetti.ts";
 
 const k = kaplay({
 	plugins: [crew, mulfokPlug, confettiPlug],
+	width: 800,
+	height: 600,
+	focus: true,
+	font: "happy-o",
+	buttons: {
+		"up": { "keyboard": ["up", "w"] },
+		"left": { "keyboard": ["left", "a"] },
+		"down": { "keyboard": ["down", "s"] },
+		"right": { "keyboard": ["right", "d"] },
+		"click": { "mouse": "left" },
+		"return": { "keyboard": ["escape", "backspace"] },
+	},
 });
 
 export default k;

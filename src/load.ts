@@ -3,9 +3,12 @@ import createLoadContext from "./core/functions/createLoad.ts";
 import Microgame from "./core/types/microgame.ts";
 import k from "./kaplay.ts";
 
+// LOADING THE ASSETS
 k.loadRoot("./"); // A good idea for Itch.io publishing later
-k.loadSprite("bean", "sprites/bean.png");
+k.loadBitmapFont("happy", "fonts/happy.png", 28, 37);
+k.loadBitmapFont("happy-o", "fonts/happy-o.png", 36, 45);
 
+// LOADING THE MICROGAMES
 const author = import.meta.env.AUTHOR;
 const id = import.meta.env.ID;
 

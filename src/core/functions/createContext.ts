@@ -120,8 +120,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 
 		// all the functions that need the game to exist
 		play: (src, options) => {
-			const id = `${game.author}-${game.id}`;
-			src = typeof src == "string" ? (src.startsWith("@") ? src : `${id}-${src}`) : src;
+			src = typeof src == "string" ? (src.startsWith("@") ? src : `${getGameKey(game)}-${src}`) : src;
 			const sound = microAct.engine.play(src, options);
 			return sound;
 		},

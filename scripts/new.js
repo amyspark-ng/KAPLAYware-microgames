@@ -8,7 +8,7 @@ const content = `import createMicrogame from "../../../src/core/functions/create
 export default createMicrogame({
 	author: "${AUTHOR}",
 	id: "${ID}",
-	bgColor: [10, 10, 10],
+	bgColor: [31, 16, 42],
 	prompt: Type your prompt here related to the ID, something like "JUMP"!,
 	duration: 8,
 	input: "arrowkeys",
