@@ -3,6 +3,9 @@ import { MicroAct } from "../functions/MicroAct.ts";
 
 // It's not technically an object but at the same time yes? Looks better in objects folder anyway
 
+/**
+ * Small conductor type for beat counting stuff
+ */
 export type Conductor = {
 	time: number;
 	bpm: number;
@@ -11,12 +14,21 @@ export type Conductor = {
 	paused: boolean;
 	readonly beatInterval: number;
 	destroy(): void;
+	/** Function that runs every beat */
 	onBeat(action: (beat: number, beatDuration: number) => void): KEventController;
 	onUpdate: GameObj["onUpdate"];
 };
 
+/**
+ * Creates a {@link Conductor `Conductor`}
+ * @param microAct
+ * @param bpm
+ * @param parent
+ * @param startPaused
+ * @returns Conductor
+ */
 export function createConductor(microAct: MicroAct, bpm: number, parent?: GameObj, startPaused: boolean = false): Conductor {
-	let currentBeat = 0;
+	let currentBeat = -1;
 	let beatTime = 0;
 	let time = 0;
 	let beatInterval = 60 / bpm;

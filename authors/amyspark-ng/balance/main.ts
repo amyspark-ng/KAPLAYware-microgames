@@ -12,6 +12,7 @@ export default createMicrogame({
 		return Promise.all([
 			ctx.loadSprite("icon", "sprites/icon.png"),
 
+			// TODO: MUSIC
 			ctx.loadSprite("bg-s", "sprites/bg-s.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 			ctx.loadSprite("background-s", "sprites/background-s.png"),

@@ -1,7 +1,32 @@
-import { createConductor } from "./conductor.ts";
+import { Conductor, createConductor } from "./conductor.ts";
 import { MicroAct } from "../functions/MicroAct.ts";
+import { GameObj, KEventController, PosComp } from "kaplay";
+import { MicroDirector } from "../functions/MicroDirector.ts";
 
-export function addBomb(microAct: MicroAct) {
+/** Little game object that explodes :D */
+export type GameBomb = {
+	/** The root GameObj */
+	root: GameObj<PosComp>;
+	destroy(): void;
+	/** Will start a conductor which will explode the bomb in 4 beats (tick, tick, tick, BOOM!) */
+	lit(bpm?: number): void;
+	/** Turns off the bomb */
+	extinguish(): void;
+	explode(): void;
+	exists(): boolean;
+	onExplode(action: () => void): KEventController;
+
+	readonly isLit: boolean;
+	readonly conductor: Conductor;
+	readonly hasExploded: boolean;
+};
+
+/**
+ * Adds a {@link GameBomb `GameBomb`} to explode mueheheh.
+ * @param microAct
+ * @returns GameBomb
+ */
+export function addBomb(microAct: MicroAct): GameBomb {
 	const ctx = microAct.ctx;
 	let isLit = false;
 
@@ -72,10 +97,6 @@ export function addBomb(microAct: MicroAct) {
 		}
 	});
 
-	// const pauseCheckEv = onPauseChange((paused) => {
-	// 	bomb.conductor.paused = paused;
-	// });
-
 	function destroy() {
 		if (bomb.exists()) bomb.destroy();
 		bomb.conductor.destroy();
@@ -85,6 +106,7 @@ export function addBomb(microAct: MicroAct) {
 	let hasExploded = false;
 	function explode() {
 		if (hasExploded) return;
+		bomb.trigger("explode");
 		destroy();
 		const kaboom = microAct.ctx.addKaboom(bombSpr.pos, { comps: [microAct.ctx.z(1000)] });
 		if (kaboom.exists()) kaboom.parent = microAct.root;
@@ -127,7 +149,6 @@ export function addBomb(microAct: MicroAct) {
 		else explode();
 	}
 
-	/** Will start a conductor which will explode the bomb in 4 beats (tick, tick, tick, BOOM!) */
 	function lit(bpm = 140) {
 		isLit = true;
 		bomb.conductor.bpm = bpm;
@@ -138,9 +159,6 @@ export function addBomb(microAct: MicroAct) {
 		});
 	}
 
-	// TODO: add a sound for when it exintguishes
-	// TODO: get new bomb sound effects, these are just from warioware
-	/** Turns off the bomb */
 	function extinguish() {
 		// when timeOut and you win, it explodes and since you won it runs extinguish
 		// which access fuse, which it shouldn't because when it explodes the parent is destroyed
@@ -165,6 +183,11 @@ export function addBomb(microAct: MicroAct) {
 		lit,
 		extinguish,
 		explode,
+
+		onExplode(action: () => void) {
+			return bomb.on("explode", action);
+		},
+
 		get isLit() {
 			return isLit;
 		},
@@ -183,5 +206,61 @@ export function addBomb(microAct: MicroAct) {
 	};
 }
 
-/** Little game object that explodes :D */
-export type GameBomb = ReturnType<typeof addBomb>;
+/**
+ * Sets up the timer at the start of a microgame to explode the bomb
+ * @param microAct
+ * @param microDirector
+ * @returns A function that will return the bomb when it exists. smart eh?
+ */
+export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector) {
+	let timeOver = false;
+	let bomb: GameBomb = null;
+	let hasSetResult = false;
+
+	microAct.ctx.add([]).onUpdate(() => {
+		if (microDirector.finished) return;
+
+		if (microDirector.timeLeft > 0) {
+			microDirector.timeLeft = microAct.ctx.clamp(microDirector.timeLeft - microAct.ctx.dt(), 0, 20);
+		}
+
+		if (microDirector.timeLeft <= 0 && !timeOver) {
+			microDirector.timeoutKEvent.trigger();
+			timeOver = true;
+		}
+
+		// if already won don't add the bomb
+		if (microDirector.lastGameResult != "win") {
+			// 140 IT'S THE HARDCODED BPM
+			const beatInterval = 60 / (140 * microDirector.speed);
+
+			// microAct.bomb != null === hasBombAppeared
+			if (microDirector.timeLeft <= beatInterval * 5 && bomb == null) {
+				bomb = addBomb(microAct);
+				bomb.root.pos = microAct.ctx.vec2(0, 70);
+				const ctx = microAct.ctx;
+				microAct.root.tween(
+					bomb.root.pos,
+					ctx.vec2(0, -10),
+					beatInterval,
+					(p) => bomb.root.pos = p,
+					ctx.easings.easeOutQuint,
+				);
+			}
+
+			if (microDirector.timeLeft <= beatInterval * 4 && !bomb.isLit) {
+				bomb.lit(140 * microDirector.speed);
+			}
+		}
+
+		// check when lastGameResult changes to know when to clear the bomb
+		if (microDirector.lastGameResult && !hasSetResult) {
+			hasSetResult = true;
+			if (microDirector.lastGameResult == "win" && bomb.exists()) bomb.extinguish();
+		}
+	});
+
+	return () => {
+		return bomb;
+	};
+}
