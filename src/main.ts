@@ -20,14 +20,14 @@ k.onLoad(() => {
 	// setting up the scene
 	const game = CONFIG.microgames[0];
 	const microScene = createMicroScene(k);
-	const microDirector = createMicroDirector(k, [game]);
+	const microDirector = createMicroDirector(k, [game], import.meta.env.SPEED);
 	const microAct = createMicroAct(k, game, microScene, microDirector);
 	let bombChecker: () => GameBomb = null;
 
 	function startGame(newGame: Microgame) {
 		// TODO: do a step by step guide of functions to run when re-starting a game and what needs to be prepped
 		microDirector.reset();
-		microDirector.timeLeft = newGame.duration;
+		microDirector.timeLeft = newGame.duration / microDirector.speed;
 		microAct.setGame(newGame);
 		if (typeof game.bgColor == "string") microAct.root.color = k.Color.fromHex(game.bgColor);
 		else microAct.root.color = k.Color.fromArray(game.bgColor);

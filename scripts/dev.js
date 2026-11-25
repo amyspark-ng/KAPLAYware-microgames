@@ -1,6 +1,6 @@
 import { spawn } from "child_process";
 
-const [AUTHOR = "null", ID = "null"] = process.argv.slice(2);
+const [AUTHOR = "null", ID = "null", SPEED = 1] = process.argv.slice(2);
 
 spawn("vite", [], {
 	shell: true,
@@ -9,5 +9,6 @@ spawn("vite", [], {
 		...process.env,
 		AUTHOR,
 		ID,
+		SPEED,
 	},
 });

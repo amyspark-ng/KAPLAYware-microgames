@@ -13,5 +13,6 @@ export default defineConfig({
 	define: {
 		"import.meta.env.AUTHOR": JSON.stringify(process.env.AUTHOR ?? ""),
 		"import.meta.env.ID": JSON.stringify(process.env.ID ?? ""),
+		"import.meta.env.SPEED": process.env.SPEED ?? 1,
 	},
 });

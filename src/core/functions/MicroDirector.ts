@@ -52,7 +52,7 @@ export interface MicroDirector {
  * @param passedGames
  * @returns
  */
-export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[]): MicroDirector {
+export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], initialSpeed = import.meta.env.SPEED): MicroDirector {
 	const microDirector: MicroDirector = {
 		timeoutKEvent: new k.KEvent(),
 		finishKEvent: new k.KEvent(),
@@ -63,7 +63,7 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[]): Mi
 		progress: 0,
 		score: 0,
 		timeLeft: undefined,
-		speed: 1,
+		speed: initialSpeed ?? 1,
 		lives: 4,
 		nextSpeedUpScore: undefined,
 		finished: false,
