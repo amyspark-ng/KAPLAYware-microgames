@@ -107,7 +107,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			});
 		},
 
-		getSprite: (name) => k.getSprite(name.startsWith("@") ? name.slice(1) : `${name}-${name}`),
+		getSprite: (name) => k.getSprite(name.startsWith("@") ? name.slice(1) : `${getGameKey(game)}-${name}`),
 
 		drawSprite: (opt) => {
 			return k.drawSprite({

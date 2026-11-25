@@ -13,7 +13,6 @@ export default createMicrogame({
 	duration: 8,
 	input: "arrowkeys",
 	urlPrefix: "authors/${AUTHOR}/${ID}/",
-	iconPath: "authors/${AUTHOR}/${ID}/sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("icon", "sprites/icon.png"),
