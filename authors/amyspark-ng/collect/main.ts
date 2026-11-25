@@ -8,6 +8,7 @@ export default createMicrogame({
 	prompt: "COLLECT!",
 	duration: 8,
 	input: "arrowkeys",
+	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/collect/",
 	iconPath: "authors/amyspark-ng/collect/sprites/icon.png",
 	async load(ctx) {

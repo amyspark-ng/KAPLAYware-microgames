@@ -1,7 +1,11 @@
 import CONFIG from "./config.ts";
 import createLoadContext from "./core/functions/createLoad.ts";
+import { loadCursor } from "./core/objects/cursor.ts";
 import Microgame from "./core/types/microgame.ts";
 import k from "./kaplay.ts";
+
+// LOADING CURSOR
+loadCursor(k);
 
 // LOADING THE ASSETS
 k.loadRoot("./"); // A good idea for Itch.io publishing later

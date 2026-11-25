@@ -1,12 +1,14 @@
 import CONFIG from "./config.ts";
 import { createMicroAct } from "./core/functions/MicroAct.ts";
+import { getGameKey } from "./utils.ts";
+import { GAME_CURSOR } from "./core/objects/cursor.ts";
 import createMicroDirector from "./core/functions/MicroDirector.ts";
 import createMicroScene from "./core/functions/MicroScene.ts";
 import Microgame from "./core/types/microgame.ts";
 import k from "./kaplay.ts";
 import "./load.ts";
-import { getGameKey } from "./utils.ts";
 
+k.setCursor("none");
 k.setVolume(1);
 
 k.onLoad(() => {
@@ -26,7 +28,7 @@ k.onLoad(() => {
 		game.start(microAct.ctx);
 	}
 
-	startGame(CONFIG.microgames[0]);
+	startGame(game);
 
 	const pauseScreen = k.add([k.z(100), k.opacity()]);
 	pauseScreen.onDraw(() => {
@@ -82,6 +84,9 @@ k.onLoad(() => {
 
 	// events
 	k.onUpdate(() => {
+		if (!game.hideCursor || paused) GAME_CURSOR.hide = false;
+		else GAME_CURSOR.hide = true;
+
 		if (paused) {
 			pauseScreen.opacity = k.lerp(pauseScreen.opacity, 1, 0.5);
 		}
