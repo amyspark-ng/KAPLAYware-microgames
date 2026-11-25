@@ -10,7 +10,6 @@ export default createMicrogame({
 	input: "arrowkeys",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/collect/",
-	iconPath: "authors/amyspark-ng/collect/sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("icon", "sprites/icon.png"),

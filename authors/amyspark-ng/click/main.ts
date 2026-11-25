@@ -109,7 +109,6 @@ export default createMicrogame({
 	duration: 6,
 	input: "mouseclick",
 	urlPrefix: "authors/amyspark-ng/click/",
-	iconPath: "authors/amyspark-ng/click/sprites/icon.png",
 	async load(ctx) {
 		return await Promise.all([
 			ctx.loadSprite("icon", "sprites/icon.png"),

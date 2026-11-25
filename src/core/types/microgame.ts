@@ -22,8 +22,6 @@ export default interface Microgame {
 	boss?: boolean;
 	/** The input of your game, if your game is BOSS, input will be "all" by default */
 	input: "arrowkeys" | "mouse" | "mouseclick" | "all";
-	/** The path where the icon of your game is located. */
-	iconPath: string;
 	/**
 	 * If it's a mouse game, wheter to hide the default cursor.
 	 * @default true
