@@ -23,6 +23,19 @@ export interface MicroDirector {
 	nextSpeedUpScore: number;
 	microgameHat: Microgame[];
 	gamesAvailable: Microgame[];
+	/**
+	 * The object that stores the data that Microgames can set with `MicrogameContext.storeData()`
+	 *
+	 * @example
+	 * ```js
+	 * gamesData = {
+	 * 		"amyspark-ng:sort": true
+	 * }
+	 * ```
+	 *
+	 * Now we know that 'amyspark-ng:sort' has been played before.
+	 */
+	gamesData: Record<string, any>;
 
 	reset(): void;
 	getGameFromHat(): void;
@@ -56,6 +69,7 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[]): Mi
 		finished: false,
 		gamesAvailable: [...passedGames],
 		microgameHat: [],
+		gamesData: {},
 
 		reset() {
 			this.timeoutKEvent.clear();

@@ -146,8 +146,7 @@ export const gameAPIs = [
 
 	// extra
 	"addConfetti",
-	// "posSetter",
-	// "drag",
+	"drag",
 	"tween",
 	"loop",
 	"wait",

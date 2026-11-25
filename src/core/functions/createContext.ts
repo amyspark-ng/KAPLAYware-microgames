@@ -151,6 +151,14 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			microDirector.finished = true;
 			microDirector.finishKEvent.trigger(microDirector.lastGameResult);
 		},
+
+		storeData(data) {
+			microDirector.gamesData[gameKey] = data;
+		},
+
+		getStoredData() {
+			return microDirector.gamesData[gameKey];
+		},
 	};
 }
 

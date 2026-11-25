@@ -33,6 +33,13 @@ k.onLoad(() => {
 		else microAct.root.color = k.Color.fromArray(game.bgColor);
 		game.start(microAct.ctx);
 		bombChecker = setupExplosive(microAct, microDirector);
+
+		// have to recreate always because microDirector.reset() clears finishKEvent
+		microDirector.onFinish(() => {
+			paused = true;
+			state = "FINISHED";
+			microAct.engine.pauseEverything(true);
+		});
 	}
 
 	startGame(game);
@@ -121,11 +128,5 @@ k.onLoad(() => {
 			startGame(game);
 			state = "RUNNING";
 		}
-	});
-
-	microDirector.onFinish(() => {
-		paused = true;
-		state = "FINISHED";
-		microAct.engine.pauseEverything(true);
 	});
 });

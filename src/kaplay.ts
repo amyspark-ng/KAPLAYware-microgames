@@ -2,9 +2,10 @@ import kaplay from "kaplay";
 import { crew } from "@kaplayjs/crew";
 import mulfokPlug from "./core/plugins/mulfok.ts";
 import confettiPlug from "./core/plugins/confetti.ts";
+import dragCompPlugin from "./core/plugins/drag.ts";
 
 const k = kaplay({
-	plugins: [crew, mulfokPlug, confettiPlug],
+	plugins: [crew, dragCompPlugin, mulfokPlug, confettiPlug],
 	width: 800,
 	height: 600,
 	focus: true,

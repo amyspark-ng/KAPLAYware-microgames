@@ -256,7 +256,7 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector)
 		// check when lastGameResult changes to know when to clear the bomb
 		if (microDirector.lastGameResult && !hasSetResult) {
 			hasSetResult = true;
-			if (microDirector.lastGameResult == "win" && bomb.exists()) bomb.extinguish();
+			if (bomb?.exists() && microDirector.lastGameResult == "win") bomb.extinguish();
 		}
 	});
 
