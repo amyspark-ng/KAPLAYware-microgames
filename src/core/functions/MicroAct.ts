@@ -47,6 +47,7 @@ export function createMicroAct(k: PKAPLAYCtx, game: Microgame, microScene: Micro
 		}]),
 		engine: {
 			time: 0,
+			// TODO: migrate all the sounds gist to channels when they get merged
 			sounds: [],
 			disabledSounds: [],
 
@@ -116,7 +117,9 @@ export function createMicroAct(k: PKAPLAYCtx, game: Microgame, microScene: Micro
 			// remove all the children from the root
 			// get rid of all the events
 			// recreate the context
+			act.root.removeAll();
 			act.engine.sounds.forEach((sound) => sound.stop());
+			act.engine.disabledSounds.forEach((sound) => sound.stop());
 			act.ctx = createMicrogameContext(k, game, microScene, act, microDirector);
 		},
 		ctx: null as unknown as any,

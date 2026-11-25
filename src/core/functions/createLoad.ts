@@ -77,7 +77,6 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 			loadCtx[loader] = ((name: string, ...args: any[]) => {
 				if (typeof name === "string") {
 					name = `${getGameKey(game)}-${name}`;
-					console.log(name);
 				}
 				return (k[loader] as Function)(name, ...args);
 			}) as any;

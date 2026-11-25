@@ -8,6 +8,11 @@ k.loadRoot("./"); // A good idea for Itch.io publishing later
 k.loadBitmapFont("happy", "fonts/happy.png", 28, 37);
 k.loadBitmapFont("happy-o", "fonts/happy-o.png", 36, 45);
 
+// LOADING THE METADATA
+k.loadJSON("authors_metadata", "authors_metadata.json").onFinish(() => {
+	CONFIG.metadata = k.getAsset("authors_metadata")?.data;
+});
+
 // LOADING THE MICROGAMES
 const author = import.meta.env.AUTHOR;
 const id = import.meta.env.ID;
