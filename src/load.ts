@@ -11,7 +11,19 @@ loadCursor(k);
 k.loadRoot("./"); // A good idea for Itch.io publishing later
 k.loadBitmapFont("happy", "fonts/happy.png", 28, 37);
 k.loadBitmapFont("happy-o", "fonts/happy-o.png", 36, 45);
-
+k.loadSprite("plaque", "sprites/plaque.png");
+k.loadSprite("static", "sprites/static.png", {
+	sliceX: 2,
+	sliceY: 1,
+	anims: {
+		"a": {
+			from: 0,
+			to: 1,
+			loop: true,
+			pingpong: true,
+		},
+	},
+});
 // bomb
 k.loadSprite("bomb", "sprites/bomb/bomb.png");
 k.loadSprite("bomb-cord-start", "sprites/bomb/cord-start.png");
@@ -40,25 +52,32 @@ k.loadJSON("authors_metadata", "authors_metadata.json").onFinish(() => {
 	CONFIG.metadata = k.getAsset("authors_metadata")?.data;
 });
 
-// # LOADING THE MICROGAMES #
-const author = import.meta.env.AUTHOR;
-const id = import.meta.env.ID;
+export async function loadMicrogame(author: string = import.meta.env.AUTHOR, id: string = import.meta.env.ID) {
+	return new Promise(async (resolve) => {
+		// # LOADING THE MICROGAMES #
 
-// has to be like this (*)
-const loaders = import.meta.glob<{ default: Microgame; }>(`../authors/*/*/main.{js,ts}`);
+		// has to be like this (*)
+		const loaders = import.meta.glob<{ default: Microgame; }>(`../authors/*/*/main.{js,ts}`);
 
-const basePath = `../authors/${author}/${id}/main`;
-const load = loaders[`${basePath}.ts`] ?? loaders[`${basePath}.js`];
+		const basePath = `../authors/${author}/${id}/main`;
+		const load = loaders[`${basePath}.ts`] ?? loaders[`${basePath}.js`];
 
-if (!load) {
-	throw new Error(`Microgame not found at ${basePath}.{js,ts}`);
+		if (!load) {
+			throw new Error(`Microgame not found at ${basePath}.{js,ts}`);
+		}
+
+		const microgame = (await load()).default;
+		const loadCtx = createLoadContext(k, microgame);
+		if (microgame.load) {
+			k.loadRoot(microgame.urlPrefix);
+			await microgame.load(loadCtx);
+			k.loadRoot("./");
+		}
+		CONFIG.microgames.push(microgame);
+
+		console.log(`KAPLAYWARE: LOADED ${author}:${id}`);
+		resolve(microgame);
+	});
 }
 
-const microgame = (await load()).default;
-const loadCtx = createLoadContext(k, microgame);
-if (microgame.load) {
-	k.loadRoot(microgame.urlPrefix);
-	await k.load(microgame.load(loadCtx));
-	k.loadRoot("./");
-}
-CONFIG.microgames.push(microgame);
+k.load(loadMicrogame());

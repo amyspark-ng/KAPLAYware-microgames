@@ -5,7 +5,12 @@
 			"link": "https://amyspark-ng.github.io",
 			"games": [
 				"collect",
-				"click"
+				"balance",
+				"click",
+				"dodge",
+				"dont",
+				"sort",
+				"dial"
 			]
 		}
 	}

@@ -1,12 +1,7 @@
 import { AudioPlay, ColorComp, GameObj, RectComp, TimerComp } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import { MicroScene } from "./MicroScene.ts";
-import { gameAPIs } from "../api.ts";
-import { mergeWithRef, pickKeysInObj } from "../../utils.ts";
-import Microgame from "../types/microgame.ts";
 import { MicrogameContext } from "../types/MicrogameContext.ts";
-import createMicrogameContext from "./createContext.ts";
-import { MicroDirector } from "./MicroDirector.ts";
 
 /**
  * Is the ACT that manages events, timers and sounds created by the microgame or function inside
@@ -28,23 +23,29 @@ export interface MicroAct {
 		setSoundsPaused(newPause: boolean): void;
 		getSoundsPaused(): boolean;
 	};
-	/** Changes the microgame and resets the whole act */
-	setGame(game: Microgame): void;
+	/**
+	 * Resets the whole act
+	 */
+	reset(): void;
 	ctx: MicrogameContext;
 }
 
 /** Creates a {@link MicroAct} */
-export function createMicroAct(k: PKAPLAYCtx, game: Microgame, microScene: MicroScene, microDirector: MicroDirector) {
+export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 	let _soundsPaused = false;
 	let _isEnginePaused = false;
 
-	const act: MicroAct = {
-		microScene: microScene,
-		root: microScene.scene.add([k.timer(), k.color(), k.rect(microScene.width, microScene.height), {
+	function createRoot() {
+		return microScene.scene.add([k.timer(), k.color(), k.rect(microScene.width, microScene.height), {
 			update() {
 				act.engine.time += k.dt();
 			},
-		}]),
+		}]);
+	}
+
+	const act: MicroAct = {
+		microScene: microScene,
+		root: createRoot(),
 		engine: {
 			time: 0,
 			// TODO: migrate all the sounds gist to channels when they get merged
@@ -113,14 +114,21 @@ export function createMicroAct(k: PKAPLAYCtx, game: Microgame, microScene: Micro
 				act.engine.setSoundsPaused(_isEnginePaused);
 			},
 		},
-		setGame(game) {
-			// remove all the children from the root
-			// get rid of all the events
-			// recreate the context
-			act.root.removeAll();
-			act.engine.sounds.forEach((sound) => sound.stop());
-			act.engine.disabledSounds.forEach((sound) => sound.stop());
-			act.ctx = createMicrogameContext(k, game, microScene, act, microDirector);
+		reset() {
+			if (act.ctx) act.ctx.setGravity(0);
+			// this also restarts all of the events
+			act.root.destroy();
+			act.root = createRoot();
+			act.root.paused = _isEnginePaused;
+
+			act.engine.sounds.forEach((sound) => {
+				sound.stop();
+				act.engine.sounds.splice(act.engine.sounds.indexOf(sound, 1));
+			});
+			act.engine.disabledSounds.forEach((sound) => {
+				sound.stop();
+				act.engine.disabledSounds.splice(act.engine.disabledSounds.indexOf(sound, 1));
+			});
 		},
 		ctx: null as unknown as any,
 	};

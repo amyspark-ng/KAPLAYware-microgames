@@ -213,29 +213,20 @@ export function addBomb(microAct: MicroAct): GameBomb {
  * @returns A function that will return the bomb when it exists. smart eh?
  */
 export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector) {
-	let timeOver = false;
 	let bomb: GameBomb = null;
 	let hasSetResult = false;
 
 	microAct.ctx.add([]).onUpdate(() => {
 		if (microDirector.finished) return;
 
-		if (microDirector.timeLeft > 0) {
-			microDirector.timeLeft = microAct.ctx.clamp(microDirector.timeLeft - microAct.ctx.dt(), 0, 20);
-		}
-
-		if (microDirector.timeLeft <= 0 && !timeOver) {
-			microDirector.timeoutKEvent.trigger();
-			timeOver = true;
-		}
-
 		// if already won don't add the bomb
 		if (microDirector.lastGameResult != "win") {
 			// 140 IT'S THE HARDCODED BPM
 			const beatInterval = 60 / (140 * microDirector.speed);
+			const beatsLeft = microDirector.timeLeft / (60 / (140 * microDirector.speed));
 
 			// microAct.bomb != null === hasBombAppeared
-			if (microDirector.timeLeft <= beatInterval * 5 && bomb == null) {
+			if (beatsLeft <= 4 && bomb == null) {
 				bomb = addBomb(microAct);
 				bomb.root.pos = microAct.ctx.vec2(0, 70);
 				const ctx = microAct.ctx;
@@ -248,7 +239,7 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector)
 				);
 			}
 
-			if (microDirector.timeLeft <= beatInterval * 4 && !bomb.isLit) {
+			if (beatsLeft <= 3 && bomb && !bomb.isLit) {
 				bomb.lit(140 * microDirector.speed);
 			}
 		}

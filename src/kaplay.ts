@@ -15,7 +15,7 @@ const k = kaplay({
 		"left": { "keyboard": ["left", "a"] },
 		"down": { "keyboard": ["down", "s"] },
 		"right": { "keyboard": ["right", "d"] },
-		"click": { "mouse": "left" },
+		"click": { "mouse": "left", keyboard: "space" },
 		"return": { "keyboard": ["escape", "backspace"] },
 	},
 });

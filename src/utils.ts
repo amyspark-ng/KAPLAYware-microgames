@@ -39,3 +39,24 @@ export function mergeWithRef<T extends any, R extends any>(obj1: T, obj2: R) {
 
 	return result;
 }
+
+/**
+ * Does the thing where if the number is below then goes to top and visceversa
+ * @param index The current index
+ * @param change The change between the indexes
+ * @param totalAmount The total amounts of elements
+ */
+export function scrollIndex(index: number, change: number, totalAmount: number) {
+	if (totalAmount == 0) throw new Error("totalAmount cannot be 0");
+	// why was this so hard to figure out??
+	if (change > 0) {
+		if (index + change > totalAmount - 1) index = 0;
+		else index += change;
+	}
+	else if (change < 0) {
+		if (index - Math.abs(change) < 0) index = totalAmount - 1;
+		else index -= Math.abs(change);
+	}
+
+	return index;
+}
