@@ -65,7 +65,6 @@ export default createMicrogame({
 				},
 			}),
 
-			// TODO: the sprite was bigger than the screen because when shaking the sides are empty OF COURSEE
 			ctx.loadSprite("bg", "sprites/background.png"),
 			ctx.loadSprite("bg2", "sprites/background2.png"),
 			ctx.loadSprite("alarm", "sprites/alarm.png"),
@@ -169,7 +168,14 @@ export default createMicrogame({
 						ctx.play("confetti", { detune: ctx.rand(-50, 50) });
 					});
 				});
-				const flash = ctx.add([ctx.rect(ctx.width(), ctx.height()), ctx.color(ctx.mulfok.GREEN), ctx.opacity(0.5), ctx.z(100)]);
+				const flash = ctx.add([
+					ctx.rect(ctx.width() + 50, ctx.height() + 50),
+					ctx.color(ctx.mulfok.GREEN),
+					ctx.anchor("center"),
+					ctx.opacity(0.5),
+					ctx.pos(ctx.center()),
+					ctx.z(100),
+				]);
 				flash.fadeOut(0.5).onEnd(() => flash.destroy());
 				ctx.tween(machinelight.color, ctx.mulfok.GREEN, 1 / ctx.speed, (p) => machinelight.color = p, ctx.easings.easeOutQuint);
 				ctx.tween(alarmlight.color, ctx.mulfok.GREEN, 1 / ctx.speed, (p) => alarmlight.color = p, ctx.easings.easeOutQuint);
@@ -192,7 +198,14 @@ export default createMicrogame({
 
 				function playSound() {
 					ctx.shake();
-					const flash = ctx.add([ctx.rect(ctx.width(), ctx.height()), ctx.color(ctx.RED), ctx.opacity(0.5), ctx.z(100)]);
+					const flash = ctx.add([
+						ctx.rect(ctx.width() + 50, ctx.height() + 50),
+						ctx.color(ctx.mulfok.RED),
+						ctx.anchor("center"),
+						ctx.opacity(0.5),
+						ctx.pos(ctx.center()),
+						ctx.z(100),
+					]);
 					flash.fadeOut(0.5).onEnd(() => flash.destroy());
 					ctx.tween(ctx.mulfok.RED, ctx.mulfok.YELLOW, 1 / ctx.speed, (p) => machinelight.color = p, ctx.easings.easeOutQuint);
 					ctx.tween(ctx.mulfok.RED, ctx.mulfok.YELLOW, 1 / ctx.speed, (p) => alarmlight.color = p, ctx.easings.easeOutQuint);
