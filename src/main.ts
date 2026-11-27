@@ -4,7 +4,6 @@ import { getGameKey, scrollIndex } from "./utils.ts";
 import { GAME_CURSOR } from "./core/objects/cursor.ts";
 import createMicroDirector from "./core/functions/MicroDirector.ts";
 import createMicroScene from "./core/functions/MicroScene.ts";
-import Microgame from "./core/types/microgame.ts";
 import k from "./kaplay.ts";
 import "./load.ts";
 import { GameBomb, setupExplosive } from "./core/objects/bomb.ts";
@@ -24,6 +23,7 @@ k.onLoad(() => {
 		.flatMap(([author, info]) => info.games.map(id => `${author}:${id}`));
 	// Position in the FULL list
 	let selectedIndex = gameKeys.indexOf(`${import.meta.env.AUTHOR}:${import.meta.env.ID}`);
+	if (selectedIndex == -1) throw new Error(`KAPLAYWARE: Did not find ${import.meta.env.AUTHOR}:${import.meta.env.ID}. Make sure you've added it on "authors_metadata.json"`);
 	const selectedKey = () => gameKeys[selectedIndex];
 	// Loaded games, looked up by key instead of by index
 	const loadedByKey = () => new Map(CONFIG.microgames.map(g => [getGameKey(g), g]));
