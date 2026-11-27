@@ -70,7 +70,13 @@ export async function loadMicrogame(author: string = import.meta.env.AUTHOR, id:
 		const loadCtx = createLoadContext(k, microgame);
 		if (microgame.load) {
 			k.loadRoot(microgame.urlPrefix);
-			await microgame.load(loadCtx);
+			// TODO: make it so it says the errors
+			try {
+				await microgame.load(loadCtx);
+			}
+			catch (e) {
+				throw new Error(e);
+			}
 			k.loadRoot("./");
 		}
 		CONFIG.microgames.push(microgame);

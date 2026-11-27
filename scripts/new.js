@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const [AUTHOR = "null", ID = "null"] = process.argv.slice(2);
@@ -32,6 +32,7 @@ try {
 
 	// creates the assets folders
 	await mkdir(gameDir + "/sprites", { recursive: true });
+	await copyFile("public/shared/sprites/icon.png", gameDir + "/sprites/icon.png");
 	await mkdir(gameDir + "/sounds", { recursive: true });
 
 	// creates the main file and writes content to it

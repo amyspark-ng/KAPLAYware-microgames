@@ -12,7 +12,8 @@
 				"sort",
 				"dial",
 				"connect",
-				"jump"
+				"jump",
+				"tap"
 			]
 		}
 	}
