@@ -11,7 +11,8 @@
 				"dont",
 				"sort",
 				"dial",
-				"connect"
+				"connect",
+				"jump"
 			]
 		}
 	}
