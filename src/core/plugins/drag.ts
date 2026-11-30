@@ -3,11 +3,7 @@ import { Comp, GameObj, KAPLAYCtx } from "kaplay";
 /**
  * The current dragging item.
  */
-export let curDraggin: GameObj<DragComp> = null;
-
-export function setCurDragging(value: any) {
-	curDraggin = value;
-}
+export let curDraggin: GameObj<DragComp> = undefined;
 
 export interface DragComp extends Comp {
 	dragging: boolean;
@@ -34,7 +30,7 @@ export default function dragCompPlugin(k: KAPLAYCtx) {
 					return curDraggin == this;
 				},
 				drop() {
-					curDraggin = null;
+					curDraggin = undefined;
 					this.trigger("dragEnd");
 				},
 				pick() {
@@ -60,6 +56,12 @@ export default function dragCompPlugin(k: KAPLAYCtx) {
 					return this.on("dragEnd", action);
 				},
 			};
+		},
+		/**
+		 * Gets the current object that is being dragged.
+		 */
+		getCurDragging() {
+			return curDraggin as GameObj<DragComp> | undefined;
 		},
 	};
 }

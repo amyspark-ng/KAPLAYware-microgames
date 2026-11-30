@@ -17,12 +17,12 @@ import { MicroScene } from "./MicroScene.ts";
  */
 export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScene: MicroScene, microAct: MicroAct, microDirector: MicroDirector): MicrogameContext {
 	const gameKey = getGameKey(game);
-
 	return {
 		...pickKeysInObj(k, [...gameAPIs]),
 		// modified functions
 		add: (comps) => microAct.root.add(comps),
-		get: (tag, opts) => microAct.root.get(tag, opts),
+		// @ts-ignore
+		get: (tag, opts) => [...microAct.root.get(tag, opts), ...microScene.fixedObj.get(tag, opts)],
 		width: () => microScene.width,
 		height: () => microScene.height,
 		center: () => k.vec2(microScene.width / 2, microScene.height / 2),
@@ -51,6 +51,28 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			};
 		},
 
+		fixed(fixed = true) {
+			return {
+				add() {
+					if (fixed) this.parent = microScene.fixedObj;
+					else this.parent = microAct.root;
+				},
+				set fixed(val: boolean) {
+					fixed = val;
+					if (fixed) this.parent = microScene.fixedObj;
+					else this.parent = microAct.root;
+				},
+				get fixed() {
+					return fixed;
+				},
+				serialize() {
+					return {
+						fixed,
+					};
+				},
+			};
+		},
+
 		getCamRot: () => microAct.microScene.camera.angle,
 		setCamRot: (val: number) => microAct.microScene.camera.angle = val,
 		getCamPos: () => microAct.microScene.camera.pos,
@@ -64,8 +86,13 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			else confetti.destroy();
 			return confetti;
 		},
+		addKaboom: (pos, opt) => {
+			const kaboom = k.addKaboom(pos, opt);
+			kaboom.parent = microAct.microScene.root;
+			return kaboom;
+		},
 		flash(flashColor, fadeOutTime) {
-			const obj = microAct.root.add([
+			const obj = microAct.ctx.add([
 				microAct.ctx.rect(microAct.ctx.width() * 2, microAct.ctx.height() * 2),
 				microAct.ctx.color(flashColor),
 				microAct.ctx.opacity(),
@@ -86,23 +113,24 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 		// If spr starts with "@" the ID rule will be ignored
 		sprite: (spr, opt) => {
 			// don't modify spr, keep its value, only change on set
-			let realspr = spr;
-			if (typeof spr == "string") {
-				if (spr.startsWith("@")) realspr = spr.slice(1);
-				else realspr = `${gameKey}-${spr}`;
-			}
+			const initialSpr = spr;
 
-			const spriteComp = k.sprite(realspr, opt);
+			// @ is for "crew sprites", they're prefixed with @
+			// # is to ignore game prefix (eg: bomb)
+			if (typeof spr == "string") {
+				if (spr.startsWith("#")) spr = spr.slice(1);
+				else if (!spr.startsWith("@")) spr = `${gameKey}-${spr}`;
+			}
+			const spriteComp = k.sprite(spr, opt);
 
 			return mergeWithRef(spriteComp, {
 				get sprite() {
-					// @ts-ignore
-					return spr;
+					return spriteComp.sprite;
 				},
 
 				set sprite(val: string) {
-					if (val.startsWith("@")) spriteComp.sprite = val.slice(1);
-					else spriteComp.sprite = `${gameKey}-${val}`;
+					if (!val.startsWith("@")) spriteComp.sprite = `${gameKey}-${val}`;
+					else spriteComp.sprite = val;
 				},
 			});
 		},
@@ -159,7 +187,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 		getStoredData(key = gameKey) {
 			return microDirector.gamesData[key];
 		},
-	};
+	} as MicrogameContext;
 }
 
 export default createMicrogameContext;

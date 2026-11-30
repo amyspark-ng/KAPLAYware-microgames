@@ -21,4 +21,9 @@ const k = kaplay({
 	},
 });
 
+k.setLayers([
+	"microgame",
+	"game",
+], "game");
+
 export default k;

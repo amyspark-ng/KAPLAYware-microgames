@@ -64,13 +64,13 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 			}) as typeof k.loadSpriteAtlas;
 		}
 		else if (loader === "loadCrew") {
-			loadCtx.loadCrew = (kind, crew, name) => {
+			loadCtx.loadCrew = (kind, crew) => {
 				const asset = k.getAsset(crew);
 				if (asset) {
-					console.warn(`LoadCrew: Loading the crew ${crew} is already loaded, you can remove this line`);
+					console.warn(`KAPLAYWARE - LoadCrew: Loading the crew ${crew} is already loaded.`);
 					return asset;
 				}
-				return k.loadCrew(kind, crew, name);
+				return k.loadCrew(kind, crew, `@${crew}`);
 			};
 		}
 		else {

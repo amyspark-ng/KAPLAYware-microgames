@@ -36,7 +36,7 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 	let _isEnginePaused = false;
 
 	function createRoot() {
-		return microScene.scene.add([k.timer(), k.color(), k.rect(microScene.width, microScene.height), {
+		return microScene.scene.add([k.timer(), k.color(), k.rect(microScene.width, microScene.height), k.layer("microgame"), {
 			update() {
 				act.engine.time += k.dt();
 			},
@@ -108,6 +108,7 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 				return sound;
 			},
 
+			// TODO: handle the intricancies of pausing draw events, if you pause them important things within the game won't be drawn, important
 			pauseEverything(val) {
 				_isEnginePaused = val;
 				act.root.paused = _isEnginePaused;
@@ -118,6 +119,7 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 			if (act.ctx) act.ctx.setGravity(0);
 			// this also restarts all of the events
 			act.root.destroy();
+			act.microScene.fixedObj.removeAll();
 			act.root = createRoot();
 			act.root.paused = _isEnginePaused;
 

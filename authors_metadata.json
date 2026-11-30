@@ -13,7 +13,8 @@
 				"dial",
 				"connect",
 				"jump",
-				"tap"
+				"tap",
+				"math"
 			]
 		}
 	}

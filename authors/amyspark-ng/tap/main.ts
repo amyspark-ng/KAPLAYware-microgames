@@ -62,8 +62,6 @@ export default createMicrogame({
 			return grid;
 		}
 
-		// TODO: do icon
-
 		function monkeyWrong() {
 			lost = true;
 			ctx.play("monkeysad", { detune: ctx.rand(-50, 50) });

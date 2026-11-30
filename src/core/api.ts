@@ -49,6 +49,8 @@ export const gameAPIs = [
 	"get",
 	"query",
 	"isMouseMoved",
+	"onCharInput",
+	"onKeyPress",
 
 	// colors
 	"BLACK",

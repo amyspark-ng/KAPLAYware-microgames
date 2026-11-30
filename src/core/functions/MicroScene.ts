@@ -1,4 +1,4 @@
-import { ColorComp, GameObj, PosComp, RectComp, RotateComp, ScaleComp, Vec2 } from "kaplay";
+import { AnchorComp, ColorComp, GameObj, MaskComp, PosComp, RectComp, RotateComp, ScaleComp, Vec2 } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 
 /**
@@ -12,6 +12,8 @@ export interface MicroScene {
 	pos: Vec2;
 	root: GameObj;
 	gameBox: GameObj<RectComp | ColorComp | ScaleComp | PosComp>;
+	maskObj: GameObj<RectComp | PosComp | MaskComp | ColorComp>;
+	fixedObj: GameObj;
 	camera: GameObj<PosComp | ScaleComp | RotateComp | RectComp | { shake: number; }>;
 	scene: GameObj<PosComp>;
 }
@@ -35,6 +37,8 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 		scale: k.vec2(1),
 		root: parent.add([]),
 		gameBox: null as unknown as any,
+		maskObj: null as unknown as any,
+		fixedObj: null as unknown as any,
 		scene: null as unknown as any,
 		camera: null as unknown as any,
 	};
@@ -47,14 +51,16 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 		k.anchor("center"),
 	]);
 
-	const maskObj = microScene.gameBox.add([
+	microScene.maskObj = microScene.gameBox.add([
 		k.rect(width, height),
 		k.pos(-width / 2, -height / 2),
 		k.mask("intersect"),
 		k.color(k.RED),
 	]);
 
-	const shakeCameraObject = maskObj.add([
+	microScene.fixedObj = microScene.maskObj.add([]);
+
+	const shakeCameraObject = microScene.maskObj.add([
 		k.pos(),
 	]);
 
@@ -80,9 +86,9 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 		microScene.gameBox.scale = microScene.scale;
 
 		// mask obj stuff
-		maskObj.width = width;
-		maskObj.height = height;
-		maskObj.pos = k.vec2(-width / 2, -height / 2);
+		microScene.maskObj.width = width;
+		microScene.maskObj.height = height;
+		microScene.maskObj.pos = k.vec2(-width / 2, -height / 2);
 
 		// camera obj stuff
 		microScene.camera.width = width;

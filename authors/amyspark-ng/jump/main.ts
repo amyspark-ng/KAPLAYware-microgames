@@ -147,8 +147,6 @@ export default createMicrogame({
 				});
 			}
 
-			// TODO: have to see what to do with primaries, which ones should get turned dark inmediately, or make it so everytime one is added yeah that thing
-
 			sandTimer += ctx.dt();
 			if (sandTimer >= ctx.rand(1.5, 3.5)) {
 				sandTimer = 0;

@@ -36,14 +36,15 @@ export function addBomb(microAct: MicroAct): GameBomb {
 	const bomb = microAct.root.add([
 		ctx.z(9999),
 		ctx.pos(),
+		ctx.fixed(),
 		{
 			conductor: createConductor(microAct, 140, microAct.root, true),
 		},
 	]);
 
-	// Have to use @ or else it'll look inside the gameAct sprite comp
+	// Have to use # so it ignores game key
 	const bombSpr = bomb.add([
-		ctx.sprite("@bomb"),
+		ctx.sprite("#bomb"),
 		ctx.pos(BOMB_POS),
 		ctx.anchor("center"),
 		ctx.scale(),
@@ -52,19 +53,19 @@ export function addBomb(microAct: MicroAct): GameBomb {
 	]);
 
 	const cordstart = bomb.add([
-		ctx.sprite("@bomb-cord-start"),
+		ctx.sprite("#bomb-cord-start"),
 		ctx.pos(29, 528),
 		ctx.z(998),
 	]);
 
 	const cord = bomb.add([
-		ctx.sprite("@bomb-cord", { tiled: true, width: ctx.width() / 2 }),
+		ctx.sprite("#bomb-cord", { tiled: true, width: ctx.width() / 2 }),
 		ctx.pos(69, 528),
 		ctx.z(998),
 	]);
 
 	const cordtip = cord.add([
-		ctx.sprite("@bomb-cord-tip"),
+		ctx.sprite("#bomb-cord-tip"),
 		ctx.pos(cord.width, 24),
 		ctx.anchor("center"),
 		ctx.opacity(),
@@ -72,7 +73,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
 	]);
 
 	const fuse = cordtip.add([
-		ctx.sprite("@bomb-fuse"),
+		ctx.sprite("#bomb-fuse"),
 		ctx.pos(0, 22),
 		ctx.anchor("center"),
 		ctx.scale(),
@@ -108,8 +109,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
 		if (hasExploded) return;
 		bomb.trigger("explode");
 		destroy();
-		const kaboom = microAct.ctx.addKaboom(bombSpr.pos, { comps: [microAct.ctx.z(1000)] });
-		if (kaboom.exists()) kaboom.parent = microAct.root;
+		microAct.ctx.addKaboom(bombSpr.pos, { speed: 1, comps: [microAct.ctx.z(1000)] });
 		microAct.engine.play("bomb-explosion");
 		hasExploded = true;
 	}
