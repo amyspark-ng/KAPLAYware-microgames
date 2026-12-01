@@ -30,17 +30,17 @@ export default createMicrogame({
 			ctx.loadSharedSound("bwomp", "bwomp.ogg"),
 		]);
 	},
+	// TODO: could be even more accurate
 	start(ctx) {
+		const fixedRef = ctx.add([ctx.fixed(), ctx.pos(0, 0)]); // same space as the chalk
+		const sceneRef = ctx.add([ctx.pos(0, 0)]); // same space as the strokes
+
 		function getWorldMousePos() {
 			const m = ctx.mousePos();
-			const cam = ctx.getCamPos();
-			const scale = ctx.getCamScale();
-			const center = ctx.center();
-
-			return ctx.vec2(
-				cam.x + (m.x - center.x) / scale.x,
-				cam.y + (m.y - center.y) / scale.y,
-			);
+			// fixed-local -> shared world
+			const world = fixedRef.transform.transformPoint(m.x, m.y, ctx.vec2());
+			// shared world -> scene-local (this undoes the camera zoom and position)
+			return sceneRef.transform.inverse.transformPoint(world.x, world.y, ctx.vec2());
 		}
 
 		const recognizer = new QDollarRecognizer([]);
@@ -140,8 +140,10 @@ export default createMicrogame({
 
 		// camera stuff
 		let camScale = 1.5;
-		let camPos = ctx.center();
+		let camPos = ctx.center().sub(0, 60);
 		let zoomedIn = true;
+		ctx.setCamScale(camScale);
+		ctx.setCamPos(camPos);
 
 		// every time you click it stores an array of vec2s
 		let playerStrokes = [] as any as Vec2[][];
@@ -284,15 +286,18 @@ export default createMicrogame({
 				camPos = ctx.lerp(camPos, ctx.center(), 0.25);
 			}
 
-			if (ctx.isButtonPressed("down")) zoomedIn = false;
-
 			ctx.setCamScale(camScale);
 			ctx.setCamPos(camPos);
 
 			// check for edges of board
-			const withinEdges = ctx.mousePos().x > 91 && ctx.mousePos().x < 700 && ctx.mousePos().y > 170 && ctx.mousePos().y < 540;
+			function toScreen(p: Vec2) {
+				return p.sub(camPos).scale(camScale).add(ctx.center());
+			}
 
-			// can only draw if inside the board
+			// inside onUpdate
+			// inside onUpdate: use the screen-space bounds again (the camera doesn't move while you draw)
+			const m = ctx.mousePos();
+			const withinEdges = m.x > 91 && m.x < 700 && m.y > 170 && m.y < 540;
 			if (withinEdges && !ctx.getResult()) {
 				if (eraser.isHovering()) return;
 				if (ctx.isButtonPressed("click")) {
@@ -304,6 +309,7 @@ export default createMicrogame({
 				if (drawing) {
 					drawSound.paused = false;
 					if (ctx.isButtonDown("click")) {
+						// record the converted point, not the raw mouse
 						if (ctx.isMouseMoved()) playerStrokes[playerStrokes.length - 1].push(getWorldMousePos());
 					}
 					else drawing = false;
@@ -317,8 +323,6 @@ export default createMicrogame({
 			}
 		});
 
-		// recordNumbers();
-
 		ctx.add([]).onDraw(() => {
 			playerStrokes.forEach((pts) => {
 				ctx.drawLines({
@@ -331,7 +335,6 @@ export default createMicrogame({
 			numberAStrokes.forEach((pts) => {
 				ctx.drawLines({
 					pos: ctx.vec2(-150, 50),
-
 					pts: pts,
 					width: 3,
 				});
@@ -469,6 +472,14 @@ export default createMicrogame({
 
 			ctx.wait(1.5 / ctx.speed, () => {
 				ctx.finishGame();
+				ctx.storeData({
+					timesPlayed: ctx.getStoredData() ? ctx.getStoredData().timesPlayed + 1 : 1,
+					numberAStrokes,
+					operationStrokes,
+					numberBStrokes,
+					equalStrokes,
+					playerStrokes,
+				});
 			});
 		});
 	},

@@ -1,21 +1,22 @@
 {
-	"authors": {
-		"amyspark-ng": {
-			"displayName": "amyspark-ng",
-			"link": "https://amyspark-ng.github.io",
-			"games": [
-				"collect",
-				"balance",
-				"click",
-				"dodge",
-				"dont",
-				"sort",
-				"dial",
-				"connect",
-				"jump",
-				"tap",
-				"math"
-			]
-		}
-	}
+  "authors": {
+    "amyspark-ng": {
+      "displayName": "amyspark-ng",
+      "link": "https://amyspark-ng.github.io",
+      "games": [
+        "collect",
+        "balance",
+        "click",
+        "dodge",
+        "dont",
+        "sort",
+        "dial",
+        "connect",
+        "jump",
+        "tap",
+        "math",
+        "erase"
+      ]
+    }
+  }
 }
