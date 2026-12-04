@@ -158,7 +158,7 @@ export default createMicrogame({
 		const grid = generateGrid();
 		if (timesPlayed == 1) {
 			let squaresDestroyed = 0;
-			for (let i = 0; i < numbers.length - 1; i++) {
+			for (let i = 0; i < numbers.length; i++) {
 				const cellPos = ctx.choose(grid);
 				grid.splice(grid.indexOf(cellPos), 1);
 
@@ -188,7 +188,7 @@ export default createMicrogame({
 						flash.destroy();
 					});
 
-					if (squaresDestroyed == 9) monkeyGood();
+					if (squaresDestroyed == numbers.length) monkeyGood();
 				});
 			}
 		}

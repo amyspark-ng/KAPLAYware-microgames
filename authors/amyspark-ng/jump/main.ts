@@ -113,7 +113,7 @@ export default createMicrogame({
 			groundX -= 250 * SPEED * ctx.dt();
 			if (groundX <= -ctx.width()) groundX = 0;
 
-			frame = Math.round((ctx.time() / 15) % 1);
+			frame = Math.round(ctx.time() * 5 % 1);
 			if (ctx.isButtonDown("down")) {
 				if (dino.isGrounded()) dino.frame = 2 + frame;
 				dino.area.scale.y = 0.5;

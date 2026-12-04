@@ -52,7 +52,14 @@ k.loadJSON("authors_metadata", "authors_metadata.json").onFinish(() => {
 	CONFIG.metadata = k.getAsset("authors_metadata")?.data;
 });
 
-export async function loadMicrogame(author: string = import.meta.env.AUTHOR, id: string = import.meta.env.ID) {
+// TODO: do fix on newgrounds that not passing author doesn't fall back to amyspark-ng
+if (import.meta.env.AUTHOR == "null" || import.meta.env.ID == "null") {
+	console.warn(`KAPLAYWARE: The keys you've passed are AUTHOR: ${import.meta.env.AUTHOR} and ID: ${import.meta.env.ID}`);
+}
+
+const AUTHOR = import.meta.env.AUTHOR == "null" ? "amyspark-ng" : import.meta.env.AUTHOR;
+const ID = import.meta.env.ID == "null" ? "collect" : import.meta.env.ID;
+export async function loadMicrogame(author: string = AUTHOR, id: string = ID) {
 	return new Promise(async (resolve) => {
 		// # LOADING THE MICROGAMES #
 
@@ -69,7 +76,7 @@ export async function loadMicrogame(author: string = import.meta.env.AUTHOR, id:
 		const microgame = (await load()).default;
 		const loadCtx = createLoadContext(k, microgame);
 		if (microgame.load) {
-			k.loadRoot(microgame.urlPrefix);
+			k.loadRoot("./" + microgame.urlPrefix);
 			// TODO: make it so it says the errors
 			try {
 				await microgame.load(loadCtx);

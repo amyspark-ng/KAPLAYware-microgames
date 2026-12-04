@@ -1,0 +1,1 @@
+del /q build.zip & npm run build & copy authors_metadata.json dist & robocopy authors dist/authors /E /XF *.ts *.js & 7z a build.zip dist & start https://www.newgrounds.com/projects/games/8336215/details && exit

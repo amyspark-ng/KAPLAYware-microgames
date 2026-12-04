@@ -22,7 +22,10 @@ k.onLoad(() => {
 	const gameKeys = Object.entries(CONFIG.metadata.authors)
 		.flatMap(([author, info]) => info.games.map(id => `${author}:${id}`));
 	// Position in the FULL list
-	let selectedIndex = gameKeys.indexOf(`${import.meta.env.AUTHOR}:${import.meta.env.ID}`);
+	// TODO: do fix on newgrounds that not passing author doesn't fall back to amyspark-ng
+	const AUTHOR = import.meta.env.AUTHOR ?? "amyspark-ng";
+	const ID = import.meta.env.ID ?? "collect";
+	let selectedIndex = gameKeys.indexOf(`${AUTHOR}:${ID}`);
 	if (selectedIndex == -1) throw new Error(`KAPLAYWARE: Did not find ${import.meta.env.AUTHOR}:${import.meta.env.ID}. Make sure you've added it on "authors_metadata.json"`);
 	const selectedKey = () => gameKeys[selectedIndex];
 	// Loaded games, looked up by key instead of by index

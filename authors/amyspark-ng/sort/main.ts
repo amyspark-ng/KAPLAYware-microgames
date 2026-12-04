@@ -1,5 +1,6 @@
 import { GameObj, Vec2 } from "kaplay";
 import createMicrogame from "../../../src/core/functions/createMicrogame";
+import { SpriteCrewAssetAndOutlined } from "@kaplayjs/crew";
 
 export default createMicrogame({
 	author: "amyspark-ng",
@@ -14,10 +15,8 @@ export default createMicrogame({
 			ctx.loadSprite("icon", "sprites/icon.png"),
 
 			...["bag", "money_bag", "bobo", "sukomi", "bean", "zombean", "kat", "marroc", "apple", "cake"].flatMap((a) => [
-				// @ts-ignore
-				ctx.loadCrew("sprite", a),
-				// @ts-ignore
-				ctx.loadCrew("sprite", `${a}-o`),
+				ctx.loadCrew("sprite", a as SpriteCrewAssetAndOutlined),
+				ctx.loadCrew("sprite", `${a}-o` as SpriteCrewAssetAndOutlined),
 			]),
 
 			ctx.loadCrew("sprite", "trash-o"),

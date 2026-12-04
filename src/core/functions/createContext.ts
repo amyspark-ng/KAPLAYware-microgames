@@ -125,7 +125,8 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 
 			return mergeWithRef(spriteComp, {
 				get sprite() {
-					return spriteComp.sprite;
+					if (spriteComp.sprite.startsWith(`${gameKey}-`)) return spriteComp.sprite.replace(`${gameKey}-`, "");
+					else return spriteComp.sprite;
 				},
 
 				set sprite(val: string) {

@@ -46,8 +46,6 @@ export default createMicrogame({
 		ctx.add([ctx.sprite("grass"), ctx.pos(ctx.rand(-20, 20))]); // decoration with random offset
 		ctx.add([ctx.sprite("flowers"), ctx.pos(ctx.rand(-20, 20))]);
 
-		const apples = ctx.get("apple", { liveUpdate: true });
-
 		const getRandomPos = () => {
 			return ctx.vec2(ctx.rand(20, ctx.width() - 20), ctx.rand(20, ctx.height() - 20));
 		};
@@ -144,6 +142,8 @@ export default createMicrogame({
 		const movement = ctx.vec2();
 		let lerpMovement = ctx.vec2();
 		bean.onUpdate(() => {
+			// ctx.debug.log(ctx.get("apple", { liveUpdate: true }).filter((apple) => apple.good).length);
+
 			bean.pos.x = ctx.clamp(bean.pos.x, bean.width / 2, ctx.width() - bean.width / 2);
 			bean.pos.y = ctx.clamp(bean.pos.y, bean.height / 2, ctx.height() - bean.height / 2);
 
@@ -172,7 +172,7 @@ export default createMicrogame({
 			apple.destroy();
 
 			if (apple.good) {
-				const goodApples = apples.filter((apple) => apple.good);
+				const goodApples = ctx.get("apple").filter((apple) => apple.good);
 				basket.frame = 2 - goodApples.length;
 
 				ctx.tween(ctx.vec2(3), ctx.vec2(1.5), 0.35 / ctx.speed, (p) => bean.scale = p, ctx.easings.easeOutQuint);
@@ -292,7 +292,7 @@ export default createMicrogame({
 			ctx.setResult("lose");
 			ctx.wait(0.5 / ctx.speed, () => ctx.finishGame());
 
-			apples.filter((apple) => apple.good).forEach((apple) => {
+			ctx.get("apple").filter((apple) => apple.good).forEach((apple) => {
 				apple.destroy();
 				const badapple = ctx.add([ctx.sprite("badapple"), ctx.scale(), ctx.pos(apple.pos.sub(15, 0)), ctx.anchor("center")]);
 				ctx.tween(ctx.vec2(1.5), ctx.vec2(1), 0.15 / ctx.speed, (p) => badapple.scale = p, ctx.easings.easeOutQuint);

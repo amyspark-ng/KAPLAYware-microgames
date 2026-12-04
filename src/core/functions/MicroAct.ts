@@ -116,7 +116,12 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 			},
 		},
 		reset() {
-			if (act.ctx) act.ctx.setGravity(0);
+			if (act.ctx) {
+				act.ctx.setGravity(0);
+				act.ctx.setCamPos(act.ctx.center());
+				act.ctx.setCamScale(act.ctx.vec2(1));
+				act.ctx.setCamRot(0);
+			}
 			// this also restarts all of the events
 			act.root.destroy();
 			act.microScene.fixedObj.removeAll();
