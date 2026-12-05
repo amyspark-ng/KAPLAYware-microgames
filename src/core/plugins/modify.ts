@@ -9,11 +9,6 @@ export function modifyPlug(k: KAPLAYCtx) {
 	const oldSprite = k.sprite;
 
 	return {
-		area(opt: AreaCompOpt & { clickCursor?: Cursor; }): AreaComp & { area: AreaComp["area"] & { clickCursor: Cursor; }; } {
-			const area = oldArea(opt) as AreaComp & { area: AreaComp["area"] & { clickCursor: Cursor; }; };
-			area.area.clickCursor = opt?.clickCursor ?? null;
-			return area;
-		},
 		// can't make it so SpriteComp.sprite is also AtFriend
 		sprite(spr: AtFriend | SpriteData | Asset<SpriteData>, opt?: SpriteCompOpt): SpriteComp {
 			return oldSprite(spr, opt);

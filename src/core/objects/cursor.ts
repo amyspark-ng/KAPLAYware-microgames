@@ -29,9 +29,15 @@ export function loadCursor(k: PKAPLAYCtx) {
 		cursor.onUpdate(() => {
 			cursor.pos = k.mousePos().add(cursor.width / 2, cursor.height / 2);
 			cursor.opacity = k.lerp(cursor.opacity, cursor.hide ? 0 : 1, 0.5);
-			// TODO: include new logic once misa's PR gets merged #1216
 		});
 
 		GAME_CURSOR = cursor;
 	});
 }
+
+// for clicking stuff mouse
+// pointerTxt.onClick(() => {
+//     const oc = pointerTxt.area.cursor;
+//     pointerTxt.area.cursor = "crosshair";
+//     pointerTxt.onMouseRelease(() => pointerTxt.area.cursor = oc);
+// });
