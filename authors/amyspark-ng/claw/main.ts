@@ -73,7 +73,6 @@ export default createMicrogame({
 			ctx.area({ isSensor: true, scale: ctx.vec2(0.5), offset: ctx.vec2(0, 25) }),
 		]);
 
-		let firstPress = false;
 		const gearSound = ctx.play("gear", { loop: true });
 		ctx.add([]).onUpdate(() => {
 			const mov = ctx.vec2();
@@ -82,6 +81,9 @@ export default createMicrogame({
 			claw.pos.x += mov.x * 3.5 * ctx.speed;
 			claw.pos.y += mov.y * 3.5 * ctx.speed;
 			claw.angle = ctx.lerp(claw.angle, mov.x * 25, 0.25);
+
+			claw.pos.x = ctx.clamp(claw.pos.x, 70, ctx.width() - 70);
+			claw.pos.y = ctx.clamp(claw.pos.y, 220, ctx.height() - 80);
 
 			// moving so whir
 			if (mov.len() > 0) {
@@ -273,6 +275,7 @@ export default createMicrogame({
 		});
 
 		ctx.onTimeout(() => {
+			if (ctx.getResult()) return;
 			ctx.play("aww", { speed: 0.75, detune: 500 });
 			ctx.wait(0.5 / ctx.speed, () => {
 				ctx.shake(10);
