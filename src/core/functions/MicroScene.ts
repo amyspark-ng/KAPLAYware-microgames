@@ -81,25 +81,11 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 	]);
 
 	microScene.root.onUpdate(() => {
-		// gamebox stuff
 		microScene.gameBox.pos = microScene.pos;
 		microScene.gameBox.scale = microScene.scale;
-
-		// mask obj stuff
-		microScene.maskObj.width = width;
-		microScene.maskObj.height = height;
-		microScene.maskObj.pos = k.vec2(-width / 2, -height / 2);
-
-		// camera obj stuff
-		microScene.camera.width = width;
-		microScene.camera.height = height;
-		microScene.camera.pos = k.vec2(width / 2, height / 2);
+		microScene.scene.pos = microScene.camera.pos.scale(-1);
 		microScene.camera.shake = k.lerp(microScene.camera.shake, 0, 5 * k.dt());
-		let posShake = k.Vec2.fromAngle(k.rand(0, 360)).scale(microScene.camera.shake);
-		shakeCameraObject.pos = k.vec2().add(posShake);
-
-		// scene stuff
-		microScene.scene.pos = k.vec2(-microScene.camera.width / 2, -microScene.camera.height / 2);
+		shakeCameraObject.pos = k.Vec2.fromAngle(k.rand(0, 360)).scale(microScene.camera.shake);
 	});
 
 	return microScene;
