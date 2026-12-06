@@ -20,6 +20,9 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 	return {
 		...pickKeysInObj(k, [...gameAPIs]),
 		// modified functions
+		getTreeRoot() {
+			return microAct.root;
+		},
 		add: (comps) => microAct.root.add(comps),
 		// @ts-ignore
 		get: (tag, opts) => [...microAct.root.get(tag, opts), ...microScene.fixedObj.get(tag, opts)],
@@ -141,7 +144,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 		drawSprite: (opt) => {
 			return k.drawSprite({
 				...opt,
-				sprite: typeof opt.sprite == "string" ? (opt.sprite.startsWith("@") ? opt.sprite.slice(1) : `${getGameKey(game)}-${opt.sprite}`) : opt.sprite,
+				sprite: typeof opt.sprite == "string" ? !opt.sprite.startsWith("@") ? `${getGameKey(game)}-${opt.sprite}` : opt.sprite : opt.sprite,
 			});
 		},
 

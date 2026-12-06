@@ -289,11 +289,6 @@ export default createMicrogame({
 			ctx.setCamScale(camScale);
 			ctx.setCamPos(camPos);
 
-			// check for edges of board
-			function toScreen(p: Vec2) {
-				return p.sub(camPos).scale(camScale).add(ctx.center());
-			}
-
 			// inside onUpdate
 			// inside onUpdate: use the screen-space bounds again (the camera doesn't move while you draw)
 			const m = ctx.mousePos();

@@ -15,7 +15,8 @@
         "jump",
         "tap",
         "math",
-        "erase"
+        "erase",
+        "claw"
       ]
     }
   }

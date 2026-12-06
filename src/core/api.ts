@@ -1,5 +1,6 @@
 export const gameAPIs = [
 	// components
+	"getTreeRoot",
 	"add",
 	"sprite",
 	"pos",
