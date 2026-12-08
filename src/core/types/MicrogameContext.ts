@@ -50,6 +50,8 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 * ```
 	 */
 	getStoredData(gameKey?: string): any;
+	/** TODO: do this, tell user to only call once at start */
+	setBombSprite(spr: string): void;
 	onTimeout: MicroDirector["onTimeout"];
 };
 

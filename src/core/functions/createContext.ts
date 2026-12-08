@@ -191,6 +191,11 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 		getStoredData(key = gameKey) {
 			return microDirector.gamesData[key];
 		},
+
+		setBombSprite(spr) {
+			// only stores the currentBombSprite, when bomb is instantiated it will look up this value
+			microDirector.currentBombSprite = spr;
+		},
 	} as MicrogameContext;
 }
 

@@ -11,6 +11,7 @@ export default createMicrogame({
 	prompt: "CLAW!",
 	duration: 10,
 	input: "arrowkeys",
+	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/claw/",
 	async load(ctx) {
 		return Promise.all([
@@ -129,6 +130,7 @@ export default createMicrogame({
 							// it will be dropper area
 
 							grabbedPlush.onCollide("dropperArea", (obj) => {
+								if (ctx.getResult()) return;
 								const isPlushSpecial = grabbedPlush.sprite.slice(1) == specialName;
 								ctx.setResult(isPlushSpecial ? "win" : "lose");
 
@@ -172,6 +174,7 @@ export default createMicrogame({
 										});
 									}
 									else {
+										ctx.setResult("lose");
 										ctx.wait(0.5 / ctx.speed, () => {
 											ctx.play("aww", { speed: 0.75, detune: 500 });
 											ctx.wait(0.5 / ctx.speed, () => {
@@ -276,6 +279,7 @@ export default createMicrogame({
 
 		ctx.onTimeout(() => {
 			if (ctx.getResult()) return;
+			ctx.setResult("lose");
 			ctx.play("aww", { speed: 0.75, detune: 500 });
 			ctx.wait(0.5 / ctx.speed, () => {
 				ctx.shake(10);

@@ -37,6 +37,9 @@ export interface MicroDirector {
 	 */
 	gamesData: Record<string, any>;
 
+	/** The current bomb spirte to use if it has been modified by a microgame */
+	currentBombSprite: string;
+
 	reset(): void;
 	getGameFromHat(): void;
 	onTimeout(action: () => void): KEventController;
@@ -70,6 +73,7 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 		gamesAvailable: [...passedGames],
 		microgameHat: [],
 		gamesData: {},
+		currentBombSprite: "#bomb",
 
 		reset() {
 			this.timeoutKEvent.clear();
@@ -77,6 +81,7 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 			this.finished = false;
 			this.timeLeft = undefined as unknown as any;
 			this.lastGameResult = undefined as unknown as any;
+			this.currentBombSprite = "#bomb";
 		},
 
 		getGameFromHat() {

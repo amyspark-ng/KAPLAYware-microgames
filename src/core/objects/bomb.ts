@@ -1,12 +1,13 @@
 import { Conductor, createConductor } from "./conductor.ts";
 import { MicroAct } from "../functions/MicroAct.ts";
-import { GameObj, KEventController, PosComp } from "kaplay";
+import { GameObj, KEventController, PosComp, SpriteComp } from "kaplay";
 import { MicroDirector } from "../functions/MicroDirector.ts";
 
 /** Little game object that explodes :D */
 export type GameBomb = {
 	/** The root GameObj */
 	root: GameObj<PosComp>;
+	bombSpr: GameObj<SpriteComp>;
 	destroy(): void;
 	/** Will start a conductor which will explode the bomb in 4 beats (tick, tick, tick, BOOM!) */
 	lit(bpm?: number): void;
@@ -15,6 +16,7 @@ export type GameBomb = {
 	explode(): void;
 	exists(): boolean;
 	onExplode(action: () => void): KEventController;
+	setSprite(spr: string): void;
 
 	readonly isLit: boolean;
 	readonly conductor: Conductor;
@@ -37,6 +39,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
 		ctx.z(9999),
 		ctx.pos(),
 		ctx.fixed(),
+		"bomb",
 		{
 			conductor: createConductor(microAct, 140, microAct.root, true),
 		},
@@ -50,6 +53,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
 		ctx.scale(),
 		ctx.color(),
 		ctx.z(999),
+		"bombSpr",
 	]);
 
 	const cordstart = bomb.add([
@@ -179,10 +183,19 @@ export function addBomb(microAct: MicroAct): GameBomb {
 	return {
 		/** The root GameObj */
 		root: bomb,
+		bombSpr,
 		destroy,
 		lit,
 		extinguish,
 		explode,
+
+		setSprite(spr) {
+			bombSpr.sprite = spr;
+		},
+
+		exists() {
+			return bomb.exists();
+		},
 
 		onExplode(action: () => void) {
 			return bomb.on("explode", action);
@@ -198,10 +211,6 @@ export function addBomb(microAct: MicroAct): GameBomb {
 
 		get hasExploded() {
 			return hasExploded;
-		},
-
-		exists() {
-			return bomb.exists();
 		},
 	};
 }
@@ -219,6 +228,10 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector)
 	microAct.ctx.add([]).onUpdate(() => {
 		if (microDirector.finished) return;
 
+		// TODO: solve the bomb inconsistencies ugh
+		// if there's too little time and already lost let things end naturally
+		// if already won
+
 		// if already won don't add the bomb
 		if (microDirector.lastGameResult != "win") {
 			// 140 IT'S THE HARDCODED BPM
@@ -228,6 +241,7 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector)
 			// microAct.bomb != null === hasBombAppeared
 			if (beatsLeft <= 4 && bomb == null) {
 				bomb = addBomb(microAct);
+				bomb.bombSpr.sprite = microDirector.currentBombSprite;
 				bomb.root.pos = microAct.ctx.vec2(0, 70);
 				const ctx = microAct.ctx;
 				microAct.root.tween(
