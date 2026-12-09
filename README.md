@@ -2,15 +2,4 @@
 
 keep the function and everything needed to run the microgames here
 
-Author's metadata: [/authors_metadata.json](./authors_metadata.json)
-
-Create your microgame by running the 
-```sh
-npm run new
-```
-
-command, example:
-
-```sh
-npm run new amyspark-ng fish
-```
+HOw to do your microgame: [How to make your Microgame](./guides/how_to_microgame.md)
