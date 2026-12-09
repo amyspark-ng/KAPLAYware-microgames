@@ -2,17 +2,21 @@ import { AnchorComp, AreaComp, Frame, GameObj, PosComp, SpriteComp, ZComp } from
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "dodge",
 	bgColor: [141, 183, 255],
-	prompt: "DODGE!",
+	displayName: "DODGE!",
 	duration: 8,
 	input: "arrowkeys",
+	credits: "Music: DevkyRD, Art: lajbel",
+	description: "Oh no! Little marky is about to be stomped, use your arrow keys to escape the giant flying foot or fist",
+	gachaProbability: 30,
+	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/dodge/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return await Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
-
+			,
 			ctx.loadCrew("sprite", "sun"),
 
 			ctx.loadSprite("foot", "sprites/foot.png"),

@@ -49,6 +49,7 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 		else if (loader === "loadSpriteAtlas") {
 			loadCtx.loadSpriteAtlas = ((src: LoadSpriteSrc, data: SpriteAtlasData | string, repack?: boolean) => {
 				if (typeof data === "string") {
+					// TODO: support this again
 					throw new Error(
 						"KAPLAYWARE: You're using loadSpriteAtlas with a JSON file, please use JSON as an object so that we may prefix your sprite keys properly, thank you",
 					);
@@ -60,7 +61,6 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 				for (const key of Object.keys(data)) {
 					scopedData[`${prefix}-${key}`] = data[key];
 				}
-				console.log(scopedData);
 
 				return k.loadSpriteAtlas(src, scopedData, repack);
 			}) as typeof k.loadSpriteAtlas;

@@ -1,17 +1,20 @@
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
+	credits: "Music: DevkyRD, Art: Misanthrope",
+	description: "Run and jump little dino! Use the up key or space to jump, or down to crouch, keep at it until the wifi is back",
 	id: "jump",
 	bgColor: [255, 255, 255],
-	prompt: "JUMP!",
+	displayName: "JUMP!",
+	gachaProbability: 30,
 	duration: 8,
 	input: "arrowkeys",
 	urlPrefix: "authors/amyspark-ng/jump/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
-
 			ctx.loadSprite("dino", "sprites/dino.png", { sliceX: 5, sliceY: 1 }),
 			ctx.loadSprite("ptero", "sprites/ptero.png", { sliceX: 2, sliceY: 1 }),
 			ctx.loadSprite("overlay", "sprites/overlay.png", { sliceX: 2, sliceY: 1 }),
@@ -37,16 +40,16 @@ export default createMicrogame({
 	start(ctx) {
 		const finishGame = () => {
 			ctx.finishGame();
-			ctx.storeData(!ctx.getStoredData() ? 1 : ctx.getStoredData() + 1);
+			ctx.setRoundData(!ctx.getRoundData() ? 1 : ctx.getRoundData() + 1);
 		};
 
 		ctx.setGravity(3500);
 		const game = ctx.add([ctx.rect(ctx.width(), ctx.height()), ctx.color(ctx.WHITE)]);
 		const overlay = ctx.add([ctx.sprite("overlay"), ctx.z(1)]);
 
-		const timesPlayed = ctx.getStoredData() ?? 1;
+		const timesPlayed = ctx.getRoundData() ?? 1;
 
-		const isDarkMode = ctx.getStoredData() > 2 && ctx.chance(0.5);
+		const isDarkMode = ctx.getRoundData() > 2 && ctx.chance(0.5);
 		const SPEED = ctx.speed * 2.25;
 		const DARK_COLOR = ctx.Color.fromHex("#4b3153");
 		const GROUND_Y = 370;
@@ -253,7 +256,7 @@ export default createMicrogame({
 		}
 
 		const input = ctx.add([]);
-		input.onButtonPress(["click", "up"], () => {
+		input.onButtonPress(["space", "up"], () => {
 			if (dino.isGrounded()) dino.cJump();
 		});
 

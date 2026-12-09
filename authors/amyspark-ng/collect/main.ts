@@ -2,18 +2,20 @@ import { GameObj, SpriteComp, Vec2 } from "kaplay";
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
+	description: "Help bean to collect apples by using the arrow keys to move, don't touch the bad apples or else bean will be poisoned :(",
+	credits: "Music: DevkyRD",
+	gachaProbability: 30,
 	id: "collect",
 	bgColor: "6bc96c",
-	prompt: "COLLECT!",
+	displayName: "COLLECT!",
 	duration: 8,
 	input: "arrowkeys",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/collect/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
-
 			ctx.loadCrew("sprite", "bean"),
 			ctx.loadCrew("sprite", "beant"),
 			ctx.loadCrew("sprite", "apple"),

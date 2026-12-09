@@ -2,17 +2,20 @@ import { Frame, GameObj, PosComp, Vec2 } from "kaplay";
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "tap",
 	bgColor: [31, 16, 42],
-	prompt: "TAP!",
+	displayName: "TAP!",
+	credits: "Music: lajbel",
+	description: "You're the little monkey, they're testing your memory, you'll get banana if you do well, can you do it in time?",
+	gachaProbability: 25,
 	duration: 8,
-	input: "mouseclick",
+	input: "mouse",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/tap/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
 			ctx.loadSprite("screenframe", "sprites/screenframe.png"),
 			ctx.loadSprite("screen", "sprites/screen.png"),
 			ctx.loadSprite("hand", "sprites/hand.png", { sliceX: 2, sliceY: 1 }),
@@ -34,9 +37,9 @@ export default createMicrogame({
 		const screenframe = ctx.add([ctx.sprite("screenframe"), ctx.pos(ctx.center()), ctx.anchor("center")]);
 		const hand = ctx.add([ctx.sprite("hand"), ctx.pos(), ctx.z(2)]);
 
-		const timesPlayed = ctx.getStoredData() ?? 1;
+		const timesPlayed = ctx.getRoundData() ?? 1;
 		const finishGame = () => {
-			ctx.storeData(timesPlayed + 1);
+			ctx.setRoundData(timesPlayed + 1);
 			ctx.finishGame();
 		};
 

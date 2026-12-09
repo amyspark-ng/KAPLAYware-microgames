@@ -1,18 +1,20 @@
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "dial",
 	bgColor: [31, 16, 42],
-	prompt: "DIAL!",
+	displayName: "DIAL!",
 	duration: 8,
-	input: "mouseclick",
+	credits: "Music: DevkyRD",
+	gachaProbability: 30,
+	description: "These pesky companies and their impossible numbers for customer service, dial the correct number by clicking on it on the phone.",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	input: "mouse",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/dial/",
 	async load(ctx) {
 		return await Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
-
 			// ctx.loadSound("music", "sounds/music.mp3"),
 			ctx.loadSound("dialtone", "sounds/dialtone.ogg"),
 			ctx.loadSound("phonetalking", "sounds/phonetalking.ogg"),
@@ -29,11 +31,11 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		const isHardMode = ctx.getStoredData() > 2 && ctx.speed < 1.5;
+		const isHardMode = ctx.getRoundData() > 2 && ctx.speed < 1.5;
 
 		const finish = () => {
 			ctx.finishGame();
-			ctx.storeData(!ctx.getStoredData() ? 1 : ctx.getStoredData() + 1);
+			ctx.setRoundData(!ctx.getRoundData() ? 1 : ctx.getRoundData() + 1);
 		};
 
 		const generateNumber = (): string => {

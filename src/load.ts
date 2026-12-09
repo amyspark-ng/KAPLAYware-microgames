@@ -1,8 +1,13 @@
-import CONFIG from "./config.ts";
 import createLoadContext from "./core/functions/createLoad.ts";
+import { fetchAuthors } from "./core/functions/fetchAuthors.ts";
+import { fetchMicrogame } from "./core/functions/fetchMicrogame.ts";
+import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame.ts";
 import { loadCursor } from "./core/objects/cursor.ts";
+import { Author } from "./core/types/author.ts";
 import Microgame from "./core/types/microgame.ts";
+import GLOBAL_STATE from "./globalstate.ts";
 import k from "./kaplay.ts";
+import { getGameKey } from "./utils.ts";
 
 // # LOADING CURSOR #
 loadCursor(k);
@@ -48,49 +53,69 @@ k.loadSound("bomb-flower", "sounds/bomb/flower.ogg");
 k.loadSound("bomb-sizzling", "sounds/bomb/sizzling.ogg");
 
 // # LOADING THE METADATA #
-k.loadJSON("authors_metadata", "authors_metadata.json").onFinish(() => {
-	CONFIG.metadata = k.getAsset("authors_metadata")?.data;
-});
 
 // TODO: do fix on newgrounds that not passing author doesn't fall back to amyspark-ng
 if (import.meta.env.AUTHOR == "null" || import.meta.env.ID == "null") {
 	console.warn(`KAPLAYWARE: The keys you've passed are AUTHOR: ${import.meta.env.AUTHOR} and ID: ${import.meta.env.ID}`);
 }
 
+// fetch authors
+GLOBAL_STATE.authors = await fetchAuthors(import.meta.glob<Author>("../authors/*/author.json", {
+	eager: true,
+	import: "default",
+}));
+
+// do game fetching
 const AUTHOR = import.meta.env.AUTHOR == "null" ? "amyspark-ng" : import.meta.env.AUTHOR;
 const ID = import.meta.env.ID == "null" ? "collect" : import.meta.env.ID;
-export async function loadMicrogame(author: string = AUTHOR, id: string = ID) {
-	return new Promise(async (resolve) => {
-		// # LOADING THE MICROGAMES #
 
-		// has to be like this (*)
-		const loaders = import.meta.glob<{ default: Microgame; }>(`../authors/*/*/main.{js,ts}`);
+// glob is static, so it can live at module level
+const loaders = import.meta.glob<{ default: Microgame; }>("../authors/*/*/main.{js,ts}");
 
-		const basePath = `../authors/${author}/${id}/main`;
-		const load = loaders[`${basePath}.ts`] ?? loaders[`${basePath}.js`];
+// fetch the info for every microgame (runs main.ts, NOT load()), then load only the selected one
+await k.load((async () => {
+	try {
+		const results = await Promise.allSettled(
+			Object.keys(loaders).map((path) => fetchMicrogame(path, loaders)),
+		);
 
-		if (!load) {
-			throw new Error(`Microgame not found at ${basePath}.{js,ts}`);
+		const found: Microgame[] = [];
+		for (const result of results) {
+			if (result.status == "rejected") {
+				console.error("KAPLAYWARE: failed to import a game", result.reason);
+				continue;
+			}
+			const microgame = result.value;
+			await loadMicrogameIcon(k, microgame);
+			found.push(microgame);
 		}
 
-		const microgame = (await load()).default;
-		const loadCtx = createLoadContext(k, microgame);
-		if (microgame.load) {
-			k.loadRoot("./" + microgame.urlPrefix);
-			// TODO: make it so it says the errors
-			try {
-				await microgame.load(loadCtx);
-			}
-			catch (e) {
-				throw new Error(e);
-			}
-			k.loadRoot("./");
+		// stable order, independent of which import finished first
+		found.sort((a, b) => getGameKey(a).localeCompare(getGameKey(b)));
+
+		// duplicate check, since keys come from the files and not from the folders
+		const seen = new Set<string>();
+		for (const game of found) {
+			const key = getGameKey(game);
+			if (seen.has(key)) throw new Error(`KAPLAYWARE: duplicate game key "${key}"`);
+			seen.add(key);
 		}
-		CONFIG.microgames.push(microgame);
 
-		console.log(`KAPLAYWARE: LOADED ${author}:${id}`);
-		resolve(microgame);
-	});
-}
+		GLOBAL_STATE.microgames.push(...found);
 
-k.load(loadMicrogame());
+		// load assets only for the game being tested right now
+		const selected = found.find(g => g.authorId == AUTHOR && g.id == ID);
+		if (!selected) {
+			throw new Error(
+				`KAPLAYWARE: Did not find ${AUTHOR}:${ID}. Available: ${found.map(getGameKey).join(", ")}`,
+			);
+		}
+
+		await loadMicrogame(k, selected);
+		GLOBAL_STATE.loadedMicrogames.push(getGameKey(selected));
+	}
+	catch (e) {
+		console.error("KAPLAYWARE: discovery failed", e);
+		throw e;
+	}
+})());

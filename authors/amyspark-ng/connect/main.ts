@@ -2,17 +2,20 @@ import { AnchorComp, AreaComp, ColorComp, GameObj, PosComp, SpriteComp, ZComp } 
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "connect",
 	bgColor: [31, 16, 42],
-	prompt: "CONNECT!",
+	displayName: "CONNECT!",
 	duration: 8,
-	input: "mouseclick",
+	input: "mouse",
+	credits: "Music: DevkyRD",
+	description: "Use your mouse to click and drag the plugs to the sockets to restore the light in your house. Make sure they're in the correct order.",
+	gachaProbability: 30,
 	hideCursor: false,
 	urlPrefix: "authors/amyspark-ng/connect/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 			ctx.loadSprite("cables1", "sprites/cables1.png"),
 			ctx.loadSprite("cables2", "sprites/cables2.png"),
@@ -45,10 +48,10 @@ export default createMicrogame({
 
 		const finishGame = () => {
 			ctx.finishGame();
-			ctx.storeData(!ctx.getStoredData() ? 1 : ctx.getStoredData() + 1);
+			ctx.setRoundData(!ctx.getRoundData() ? 1 : ctx.getRoundData() + 1);
 		};
 
-		const timesPlayed = ctx.getStoredData();
+		const timesPlayed = ctx.getRoundData();
 		const numbers = [1, 2, 3];
 		const firstCable = ctx.choose(numbers);
 		numbers.splice(numbers.indexOf(firstCable), 1);

@@ -1,4 +1,3 @@
-import CONFIG from "./config.ts";
 import { createMicroAct } from "./core/functions/MicroAct.ts";
 import { getGameKey, scrollIndex } from "./utils.ts";
 import { GAME_CURSOR } from "./core/objects/cursor.ts";
@@ -7,34 +6,37 @@ import createMicroScene from "./core/functions/MicroScene.ts";
 import k from "./kaplay.ts";
 import "./load.ts";
 import { GameBomb, setupExplosive } from "./core/objects/bomb.ts";
-import { loadMicrogame } from "./load.ts";
 import createMicrogameContext from "./core/functions/createContext.ts";
 import { KEventController } from "kaplay";
+import GLOBAL_STATE from "./globalstate.ts";
+import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame.ts";
 
 k.setCursor("none");
 k.setVolume(1);
 
-k.onLoad(() => {
+k.scene("main", () => {
 	let paused = true;
 	let state = "RUNNING";
 
-	// Full ordered list of every game, never changes
-	const gameKeys = Object.entries(CONFIG.metadata.authors)
-		.flatMap(([author, info]) => info.games.map(id => `${author}:${id}`));
-	// Position in the FULL list
 	// TODO: do fix on newgrounds that not passing author doesn't fall back to amyspark-ng
 	const AUTHOR = import.meta.env.AUTHOR ?? "amyspark-ng";
 	const ID = import.meta.env.ID ?? "collect";
+	const gameKeys = GLOBAL_STATE.microgames.map((game) => getGameKey(game));
+
 	let selectedIndex = gameKeys.indexOf(`${AUTHOR}:${ID}`);
-	if (selectedIndex == -1) throw new Error(`KAPLAYWARE: Did not find ${import.meta.env.AUTHOR}:${import.meta.env.ID}. Make sure you've added it on "authors_metadata.json"`);
-	const selectedKey = () => gameKeys[selectedIndex];
-	// Loaded games, looked up by key instead of by index
-	const loadedByKey = () => new Map(CONFIG.microgames.map(g => [getGameKey(g), g]));
-	const selectedGame = () => loadedByKey().get(selectedKey()); // undefined if not loaded yet
+	if (selectedIndex == -1) {
+		throw new Error(
+			`KAPLAYWARE: Did not find ${AUTHOR}:${ID}. Check that its main.ts exists and that its authorId and id are correct. `
+				+ `Available: ${gameKeys.join(", ")}`,
+		);
+	}
+
+	const selectedGame = () => GLOBAL_STATE.microgames.find((game) => getGameKey(game) == `${gameKeys[selectedIndex]}`);
+	const isLoaded = (key: string = getGameKey(selectedGame())) => GLOBAL_STATE.loadedMicrogames.includes(key);
 
 	// SETS UP THE SCENES AND SUCH
 	const microScene = createMicroScene(k);
-	const microDirector = createMicroDirector(k, [...CONFIG.microgames], import.meta.env.SPEED);
+	const microDirector = createMicroDirector(k, [...GLOBAL_STATE.microgames], import.meta.env.SPEED);
 	const microAct = createMicroAct(k, microScene);
 	microAct.engine.pauseEverything(paused);
 	let bombChecker: () => GameBomb = null;
@@ -52,22 +54,22 @@ k.onLoad(() => {
 		return tvstatic;
 	}
 
-	function startGame(author: string, id: string) {
-		const game = (author && id) ? CONFIG.microgames.find((game) => game.author == author && game.id == id) : selectedGame();
-		const isLoaded = game !== undefined;
+	function startGame() {
+		const microgame = selectedGame();
 
-		if (isLoaded) {
+		if (isLoaded(getGameKey(microgame))) {
 			// TODO: do a step by step guide of functions to run when re-starting a game and what needs to be prepped
 			microDirector.reset();
 			microAct.reset();
 
-			microDirector.gamesAvailable = [...CONFIG.microgames];
-			microDirector.timeLeft = game.duration / microDirector.speed;
-			microAct.ctx = createMicrogameContext(k, game, microScene, microAct, microDirector);
+			microDirector.gamesAvailable = [...GLOBAL_STATE.microgames];
+			microDirector.timeLeft = microgame.duration / microDirector.speed;
+			microAct.ctx = createMicrogameContext(k, microgame, microScene, microAct, microDirector);
 
-			if (typeof game.bgColor == "string") microAct.root.color = k.Color.fromHex(game.bgColor as string);
-			else microAct.root.color = k.Color.fromArray(game.bgColor as [number, number, number]);
-			game.start(microAct.ctx);
+			if (typeof microgame.bgColor == "string") microAct.root.color = k.Color.fromHex(microgame.bgColor as string);
+			else if (typeof Array.isArray(microgame.bgColor)) microAct.root.color = k.Color.fromArray(microgame.bgColor as [number, number, number]);
+			else if (typeof microgame.bgColor == "function") microAct.root.color = microgame.bgColor(microAct.ctx);
+			microgame.start(microAct.ctx);
 			bombChecker = setupExplosive(microAct, microDirector);
 
 			let timeOver = false;
@@ -99,10 +101,13 @@ k.onLoad(() => {
 			microAct.root.color = k.mulfok.VOID_VIOLET;
 
 			clickForLoad?.cancel();
-			clickForLoad = k.onButtonPress("click", async () => {
+			clickForLoad = k.onButtonPress("accept", async () => {
 				clickForLoad.cancel();
-				await loadMicrogame(author, id);
-				startGame(author, id);
+				await loadMicrogameIcon(k, selectedGame());
+				await loadMicrogame(k, selectedGame());
+				GLOBAL_STATE.loadedMicrogames.push(getGameKey(selectedGame()));
+
+				startGame();
 				addStatic();
 				state = "LOADED";
 			});
@@ -114,9 +119,10 @@ k.onLoad(() => {
 		const subtext = state == "FINISHED" ? (microDirector.lastGameResult == "win" ? "FINISHED :)" : "FINISHED :(") : state;
 		const subtextColor = microDirector.lastGameResult == "win" ? k.mulfok.BEAN_GREEN : microDirector.lastGameResult == "lose" ? k.mulfok.RED : k.WHITE;
 		const WIDTH = 450;
-		const [author, id] = selectedKey().split(":");
 
-		if (!CONFIG.microgames.includes(selectedGame())) {
+		const [author, id] = getGameKey(selectedGame()).split(":");
+
+		if (!GLOBAL_STATE.microgames.includes(selectedGame())) {
 			k.drawSprite({
 				width: k.width(),
 				height: k.height(),
@@ -144,53 +150,27 @@ k.onLoad(() => {
 		});
 
 		// if game is loaded
-		if (CONFIG.microgames.includes(selectedGame())) {
-			k.drawSprite({
-				sprite: `${getGameKey(selectedGame())}-icon`,
-				opacity: pauseScreen.opacity,
-				pos: k.center().add(k.formatText({ text: selectedGame().prompt }).width / 2, 0),
-				anchor: "center",
-			});
+		k.drawSprite({
+			sprite: `${getGameKey(selectedGame())}-icon`,
+			opacity: pauseScreen.opacity,
+			pos: k.center().add(k.formatText({ text: selectedGame().displayName }).width / 2, 0),
+			anchor: "center",
+		});
 
-			k.drawText({
-				text: selectedGame().author,
-				size: 35,
-				opacity: pauseScreen.opacity,
-				pos: k.center().sub(0, 40),
-				anchor: "center",
-			});
+		k.drawText({
+			text: GLOBAL_STATE.authors[selectedGame().authorId].displayName,
+			size: 35,
+			opacity: pauseScreen.opacity,
+			pos: k.center().sub(0, 40),
+			anchor: "center",
+		});
 
-			k.drawText({
-				text: selectedGame().prompt,
-				opacity: pauseScreen.opacity,
-				pos: k.center().sub(30, 0),
-				anchor: "center",
-			});
-		}
-		else {
-			k.drawText({
-				text: author,
-				size: 35,
-				opacity: pauseScreen.opacity,
-				pos: k.center().sub(0, 40),
-				anchor: "center",
-			});
-
-			k.drawText({
-				text: id,
-				opacity: pauseScreen.opacity,
-				pos: k.center().sub(30, 0),
-				anchor: "center",
-			});
-
-			k.drawText({
-				text: "[?]",
-				opacity: pauseScreen.opacity,
-				pos: k.center().add(k.formatText({ text: id }).width / 2 + 15, 5),
-				anchor: "center",
-				size: 35,
-			});
-		}
+		k.drawText({
+			text: selectedGame().displayName,
+			opacity: pauseScreen.opacity,
+			pos: k.center().sub(30, 0),
+			anchor: "center",
+		});
 
 		k.drawText({
 			text: subtext,
@@ -271,11 +251,10 @@ k.onLoad(() => {
 		// the conductor is attached to the root which is already paused
 	});
 
-	const [initialAuthor, initialId] = selectedKey().split(":");
-	startGame(initialAuthor, initialId);
+	startGame();
 
 	k.onButtonPress("return", () => {
-		if (!CONFIG.microgames.includes(selectedGame())) return;
+		if (!GLOBAL_STATE.microgames.includes(selectedGame())) return;
 
 		paused = !paused;
 		// TODO: sounds work weird when pausing and unpausing fast
@@ -283,23 +262,25 @@ k.onLoad(() => {
 		// restart the game
 		if (state == "FINISHED" || state == "LOADED") {
 			state = "RUNNING";
-			startGame(selectedGame().author, selectedGame().id);
+			startGame();
 		}
 	});
 
 	k.onButtonPress("right", () => {
 		if (!paused) return;
 		selectedIndex = scrollIndex(selectedIndex, 1, gameKeys.length);
-		const [author, id] = selectedKey().split(":");
-		startGame(author, id);
+		startGame();
 		addStatic();
 	});
 
 	k.onButtonPress("left", () => {
 		if (!paused) return;
 		selectedIndex = scrollIndex(selectedIndex, -1, gameKeys.length);
-		const [author, id] = selectedKey().split(":");
-		startGame(author, id);
+		startGame();
 		addStatic();
 	});
+});
+
+k.onLoad(() => {
+	k.go("main");
 });

@@ -4,17 +4,20 @@ import { EQUAL_TEMPLATE, NUMBERS_TEMPLATES, OPERATORS_TEMPLATES } from "./templa
 import { Point, QDollarRecognizer } from "qdollar-super-quick-recognizer";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "math",
 	bgColor: [31, 16, 42],
-	prompt: "MATH!",
+	displayName: "MATH!",
 	duration: 8,
-	input: "mouseclick",
+	input: "mouse",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/math/",
+	credits: "Music: DevkyRD",
+	description: "Use your mouse to write and try to solve the equation on the board.",
+	gachaProbability: 25,
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 			ctx.loadSprite("restingchalk", "sprites/restingchalk.png"),
 			ctx.loadSprite("writingchalk", "sprites/writingchalk.png"),
@@ -108,18 +111,18 @@ export default createMicrogame({
 			const saved = [] as { name: string; points: Point[]; }[]; // { name, points: [{x, y, id}, ...] }
 
 			// save template
-			ctx.onCharInput((ch) => {
-				const pts = toPoints(playerStrokes);
-				if (!(playerStrokes.length > 0)) return;
-				recognizer.addGesture(ch, pts);
-				saved.push({ name: ch, points: pts.map(p => ({ x: p.x, y: p.y, id: p.id })) as Point[] });
-				playerStrokes = [];
-			});
+			// ctx.onCharInput((ch) => {
+			// 	const pts = toPoints(playerStrokes);
+			// 	if (!(playerStrokes.length > 0)) return;
+			// 	recognizer.addGesture(ch, pts);
+			// 	saved.push({ name: ch, points: pts.map(p => ({ x: p.x, y: p.y, id: p.id })) as Point[] });
+			// 	playerStrokes = [];
+			// });
 
-			// record results
-			ctx.onKeyPress("space", () => {
-				console.log(JSON.stringify(saved));
-			});
+			// // record results
+			// ctx.onKeyPress("space", () => {
+			// 	console.log(JSON.stringify(saved));
+			// });
 
 			ctx.add([]).onDraw(() => {
 				ctx.drawRect({
@@ -140,7 +143,7 @@ export default createMicrogame({
 
 		// camera stuff
 		let camScale = 1.5;
-		let camPos = ctx.center().sub(0, 60);
+		let camPos = ctx.center().add(0, 65);
 		let zoomedIn = true;
 		ctx.setCamScale(camScale);
 		ctx.setCamPos(camPos);
@@ -467,8 +470,8 @@ export default createMicrogame({
 
 			ctx.wait(1.5 / ctx.speed, () => {
 				ctx.finishGame();
-				ctx.storeData({
-					timesPlayed: ctx.getStoredData() ? ctx.getStoredData().timesPlayed + 1 : 1,
+				ctx.setRoundData({
+					timesPlayed: ctx.getRoundData() ? ctx.getRoundData().timesPlayed + 1 : 1,
 					numberAStrokes,
 					operationStrokes,
 					numberBStrokes,

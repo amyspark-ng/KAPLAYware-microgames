@@ -1,5 +1,5 @@
-import { getGameKey, mergeWithRef, pickKeysInObj } from "../../utils.ts";
-import { gameAPIs } from "../api.ts";
+import { getGameKey, mergeWithRef, omitKeysInObj, pickKeysInObj } from "../../utils.ts";
+import { gameAPIs, uselessObjAPIs } from "../api.ts";
 import Microgame from "../types/microgame.ts";
 import { MicrogameContext } from "../types/MicrogameContext.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
@@ -20,9 +20,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 	return {
 		...pickKeysInObj(k, [...gameAPIs]),
 		// modified functions
-		getTreeRoot() {
-			return microAct.root;
-		},
+		getTreeRoot: () => microAct.root,
 		add: (comps) => microAct.root.add(comps),
 		// @ts-ignore
 		get: (tag, opts) => [...microAct.root.get(tag, opts), ...microScene.fixedObj.get(tag, opts)],
@@ -133,7 +131,8 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 				},
 
 				set sprite(val: string) {
-					if (!val.startsWith("@")) spriteComp.sprite = `${gameKey}-${val}`;
+					if (val.startsWith("#")) spriteComp.sprite = val.slice(1);
+					else if (!val.startsWith("@")) spriteComp.sprite = `${gameKey}-${val}`;
 					else spriteComp.sprite = val;
 				},
 			});
@@ -154,6 +153,15 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			const sound = microAct.engine.play(src, options);
 			return sound;
 		},
+
+		setData(key, data) {
+			return k.setData(`${gameKey}-${key}`, data);
+		},
+
+		getData(key, def) {
+			return k.getData(`${gameKey}-${key}`, def);
+		},
+
 		// # Microgame specific functions here
 		// These would not be on the KAPLAYCtx
 
@@ -184,11 +192,11 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			microDirector.finishKEvent.trigger(microDirector.lastGameResult);
 		},
 
-		storeData(data) {
+		setRoundData(data) {
 			microDirector.gamesData[gameKey] = data;
 		},
 
-		getStoredData(key = gameKey) {
+		getRoundData(key = gameKey) {
 			return microDirector.gamesData[key];
 		},
 

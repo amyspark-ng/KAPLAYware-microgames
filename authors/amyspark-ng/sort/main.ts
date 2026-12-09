@@ -3,17 +3,19 @@ import createMicrogame from "../../../src/core/functions/createMicrogame";
 import { SpriteCrewAssetAndOutlined } from "@kaplayjs/crew";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "sort",
 	bgColor: [166, 133, 159],
-	prompt: "SORT!",
+	displayName: "SORT!",
+	credits: "Music & Art: DevkyRD",
+	description: "You work at the KAPLAY factory, sort the creations by dragging them and dropping into boxes, don't get it wrong or we'll lose the streak!",
+	gachaProbability: 25,
 	duration: 8,
-	input: "mouseclick",
+	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/sort/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
-
 			...["bag", "money_bag", "bobo", "sukomi", "bean", "zombean", "kat", "marroc", "apple", "cake"].flatMap((a) => [
 				ctx.loadCrew("sprite", a as SpriteCrewAssetAndOutlined),
 				ctx.loadCrew("sprite", `${a}-o` as SpriteCrewAssetAndOutlined),
@@ -87,9 +89,9 @@ export default createMicrogame({
 	start(ctx) {
 		ctx.play("music", { speed: ctx.speed });
 		// Will get hard the third time you play it
-		const isHard = ctx.getStoredData() > 2;
+		const isHard = ctx.getRoundData() > 2;
 
-		ctx.add([ctx.sprite(ctx.getStoredData() ? "bg2" : "bg"), ctx.z(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
+		ctx.add([ctx.sprite(ctx.getRoundData() ? "bg2" : "bg"), ctx.z(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
 		let lost = false;
 
 		const shapes = ["circle", "triangle"];
@@ -148,7 +150,7 @@ export default createMicrogame({
 		const littleguy = ctx.add([ctx.sprite("littleguy"), ctx.scale(), ctx.pos(397, 389), ctx.z(conveyor.z - 1), ctx.anchor("bot")]);
 
 		function finishGame(won: boolean) {
-			ctx.storeData(!ctx.getStoredData() ? 1 : ctx.getStoredData() + 1);
+			ctx.setRoundData(!ctx.getRoundData() ? 1 : ctx.getRoundData() + 1);
 
 			if (ctx.getResult()) return;
 			if (won) ctx.setResult("win");
@@ -368,7 +370,7 @@ export default createMicrogame({
 				draggedItem.pick();
 
 				// this is when you let it fall down and repick it up
-				draggedItem.onButtonPress(() => {
+				draggedItem.onButtonPress("click", () => {
 					if (!draggedItem.isHovering()) return;
 					if (lost) return;
 					draggedItem.pick();

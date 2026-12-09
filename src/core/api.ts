@@ -32,6 +32,8 @@ export const gameAPIs = [
 	"animate",
 	"particles",
 	"layer",
+	"drag",
+	"timer",
 
 	// functions
 	"play",
@@ -40,8 +42,6 @@ export const gameAPIs = [
 	"mousePos",
 	"mouseDeltaPos",
 	"center",
-	"isFocused",
-	"isTouchscreen",
 	"addKaboom",
 	"burp",
 	"onClick",
@@ -50,8 +50,7 @@ export const gameAPIs = [
 	"get",
 	"query",
 	"isMouseMoved",
-	"onCharInput",
-	"onKeyPress",
+	"addConfetti",
 
 	// colors
 	"BLACK",
@@ -94,6 +93,7 @@ export const gameAPIs = [
 	"chooseMultiple",
 	"rand",
 	"randi",
+	"gacha",
 	"dt",
 	"time",
 	"vec2",
@@ -137,22 +137,30 @@ export const gameAPIs = [
 	"setCamRot",
 	"shake",
 
-	// events
+	// input
+	"onButtonPress",
+	"onButtonDown",
+	"onButtonRelease",
 	"isButtonPressed",
 	"isButtonDown",
 	"isButtonReleased",
 
-	// assets
-	"getSprite",
-	"getSound",
-	"timer",
-
-	// extra
-	"addConfetti",
-	"drag",
+	// timer
 	"tween",
 	"loop",
 	"wait",
+
+	// events
+	"onUpdate",
+	"onDraw",
+
+	// assets
+	"getSprite",
+	"getSound",
+
+	// extra
+	"setData",
+	"getData",
 ] as const;
 
 export const loadAPIs = [
@@ -167,4 +175,26 @@ export const loadAPIs = [
 	"loadShader",
 	"loadShaderURL",
 	"load",
+] as const;
+
+export const uselessObjAPIs = [
+	"onKeyDown",
+	"onKeyPress",
+	"onKeyPressRepeat",
+	"onKeyRelease",
+	"onCharInput",
+	"onMouseDown",
+	"onMousePress",
+	"onMouseRelease",
+	"onMouseMove",
+	"onTouchStart",
+	"onTouchMove",
+	"onTouchEnd",
+	"onScroll",
+	"onGamepadButtonDown",
+	"onGamepadButtonPress",
+	"onGamepadButtonRelease",
+	"onGamepadStick",
+	"onTabShow",
+	"onTabHide",
 ] as const;

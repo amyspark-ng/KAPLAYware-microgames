@@ -1,18 +1,22 @@
-import { AreaComp, BodyComp, GameObj, PosComp, RotateComp, ScaleComp, SpriteComp, Vec2 } from "kaplay";
+import { AreaComp, BodyComp, PosComp, RotateComp, ScaleComp, SpriteComp } from "kaplay";
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 import { SpriteCrewAssetAndOutlined } from "@kaplayjs/crew";
 
 const crewNames = ["bean", "bag", "mark", "ghosty", "btfly", "bobo", "egg", "karat", "beantle", "heart", "meat", "moon", "skuller", "marroc", "kat"];
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
 	id: "claw",
+	credits: "Music: DevkyRD, Art: amyspark-ng & KAPLAY-Crew",
+	description: "Use the arrow keys to move your claw and space to grab the outlined plush, get that little bean for your undisclosed younger familiar.",
+	displayName: "CLAW!",
+	gachaProbability: 30,
 	bgColor: [31, 16, 42],
-	prompt: "CLAW!",
 	duration: 10,
 	input: "arrowkeys",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/claw/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
 			...crewNames.flatMap((name) => [
@@ -20,7 +24,6 @@ export default createMicrogame({
 				ctx.loadCrew("sprite", (name + "-o") as SpriteCrewAssetAndOutlined, name + "o"),
 			]),
 
-			ctx.loadSprite("icon", "sprites/icon.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 			ctx.loadSprite("machineoverlay", "sprites/machineoverlay.png"),
 			ctx.loadSprite("glassoverlay", "sprites/glassoverlay.png"),
@@ -99,7 +102,7 @@ export default createMicrogame({
 
 		// input
 		const input = ctx.add([]);
-		input.onButtonPress("click", () => {
+		input.onButtonPress("space", () => {
 			// this only occurs when it's first pressed
 			ctx.play("trap", { detune: ctx.rand(-150, 150) });
 			const plushes = ctx.get<SpriteComp | AreaComp | ScaleComp | PosComp | BodyComp | RotateComp>("plush");
@@ -116,7 +119,7 @@ export default createMicrogame({
 				grabbedPlush.collisionIgnore = ["*"];
 
 				const holdEv = grabbedPlush.onUpdate(() => {
-					if (ctx.isButtonReleased("click")) {
+					if (ctx.isButtonReleased("space")) {
 						claw.frame = 0;
 						holdEv.cancel();
 						grabbedPlush.use(ctx.body());
@@ -210,7 +213,7 @@ export default createMicrogame({
 			else {
 				claw.frame = 2;
 				const ev = ctx.add([]).onUpdate(() => {
-					if (ctx.isButtonReleased("click")) {
+					if (ctx.isButtonReleased("space")) {
 						ev.cancel();
 						claw.frame = 0;
 					}

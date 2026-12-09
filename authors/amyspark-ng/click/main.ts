@@ -102,16 +102,21 @@ function addComboText(ctx: MicrogameContext) {
 }
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
+	credits: "Music: DevkyRD",
+	description: "Reminisce the good times and click the hexagon until you reach the combo",
+	gachaProbability: 29,
 	id: "click",
 	bgColor: [41, 24, 52],
-	prompt: "CLICK!",
+	displayName: "CLICK!",
 	duration: 6,
-	input: "mouseclick",
+	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/click/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return await Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
+			ctx.loadCrew("sprite", "cursor"),
+
 			ctx.loadSprite("hexagon", "sprites/hexagon.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 

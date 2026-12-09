@@ -1,17 +1,19 @@
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
+	credits: "Art: DevkyRD",
+	description: "Don't do anything, just don't do anything, that's your only task, don't mess it up! Don't do anything!",
+	displayName: "DON'T!",
+	gachaProbability: 25,
 	id: "dont",
 	bgColor: [31, 16, 42],
-	prompt: "DON'T!",
 	duration: 5,
 	input: "arrowkeys",
 	urlPrefix: "authors/amyspark-ng/dont/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
-
 			ctx.loadSprite("explosion", "sprites/explosion.png", { sliceX: 7, sliceY: 1, anims: { "a": { from: 0, to: 6 } } }),
 			ctx.loadSprite("mug", "sprites/mug.png", { sliceX: 7, sliceY: 1, anims: { "a": { from: 0, to: 6, loop: true, speed: 5 } } }),
 			ctx.loadSprite("moon", "sprites/moon.png", { sliceX: 2, sliceY: 1 }),
@@ -180,7 +182,7 @@ export default createMicrogame({
 		});
 
 		game.wait(0.1, () => {
-			game.onButtonPress(["click", "left", "right", "down", "up"], explodeEverything);
+			game.onButtonPress(["click", "left", "right", "down", "up", "space"], explodeEverything);
 		});
 	},
 });

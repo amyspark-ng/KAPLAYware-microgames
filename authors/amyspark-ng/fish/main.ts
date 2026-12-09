@@ -2,14 +2,19 @@ import { TweenController, Vec2 } from "kaplay";
 import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	displayName: "FISH!",
+	description:
+		"Mark is on his usual morning fishing session, help him to grab the fishes by dragging them with your mouse to the boat while avoiding the bombs, do it quick before they all swim away!",
+	credits: "Music: DevkyRD",
+	gachaProbability: 30,
+	authorId: "amyspark-ng",
 	id: "fish",
 	bgColor: [141, 183, 255],
-	prompt: "FISH!",
 	duration: 8,
-	input: "mouseclick",
+	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/fish/",
 	hideCursor: true,
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadCrew("sprite", "cloud"),
@@ -17,7 +22,6 @@ export default createMicrogame({
 			ctx.loadCrew("sprite", "sukomi"),
 			ctx.loadCrew("sprite", "bobo"),
 
-			ctx.loadSprite("icon", "sprites/icon.png"),
 			ctx.loadSprite("boatbehind", "sprites/boatbehind.png"),
 			ctx.loadSprite("boatfront", "sprites/boatfront.png"),
 			ctx.loadSprite("bobber", "sprites/bobber.png"),
@@ -139,7 +143,7 @@ export default createMicrogame({
 
 		function finishGame() {
 			ctx.finishGame();
-			ctx.storeData(ctx.getStoredData() ?? 0);
+			ctx.setRoundData(ctx.getRoundData() ?? 0);
 		}
 
 		// cool easter egg
@@ -195,7 +199,7 @@ export default createMicrogame({
 		// boat stuff
 		const boat = ctx.add([
 			ctx.rect(280, 40, { fill: false }),
-			ctx.pos(ctx.center().x + ((ctx.getStoredData() ?? 0) > 2 ? ctx.rand(-100, 100) : 0), ctx.center().y - 65),
+			ctx.pos(ctx.center().x + ((ctx.getRoundData() ?? 0) > 2 ? ctx.rand(-100, 100) : 0), ctx.center().y - 65),
 			ctx.anchor("center"),
 			ctx.rotate(0),
 			ctx.area(),
@@ -315,7 +319,7 @@ export default createMicrogame({
 		}
 
 		// fishes
-		const FISH_AMOUNT = ctx.randi(3, 5) + (ctx.getStoredData() > 2 ? ctx.randi(1, 2) : 0) + (ctx.speed > 1.3 ? -1 : 0);
+		const FISH_AMOUNT = ctx.randi(3, 5) + (ctx.getRoundData() > 2 ? ctx.randi(1, 2) : 0) + (ctx.speed > 1.3 ? -1 : 0);
 		const FISHES = ["fish1", "fish2", "fish3", "fish4", "fish5", "@bobo", "@sukomi"];
 		for (let i = 0; i < FISH_AMOUNT; i++) {
 			const fishName = i == 0 ? "@bobo" : ctx.choose(FISHES);
@@ -498,7 +502,7 @@ export default createMicrogame({
 		}
 
 		// getStoredData would be timesPlayed
-		for (let i = 0; i < ctx.randi(3, 5) + ((ctx.getStoredData() ?? 0) / 2); i++) {
+		for (let i = 0; i < ctx.randi(3, 5) + ((ctx.getRoundData() ?? 0) / 2); i++) {
 			const baseScale = ctx.vec2(ctx.rand(0.7, 1.1));
 			const basePos = getRandBombPos();
 			const bomb = ctx.add([
@@ -548,7 +552,7 @@ export default createMicrogame({
 			});
 
 			const rand = ctx.rand(1, 2);
-			const minDistance = ctx.getStoredData() > 2 ? 80 : 70;
+			const minDistance = ctx.getRoundData() > 2 ? 80 : 70;
 			bomb.onUpdate(() => {
 				bomb.pos.y = basePos.y + ctx.wave(-5, 5, ctx.time() * rand);
 

@@ -4,17 +4,20 @@ import { RANDOM_DOODLES } from "./template";
 import { Point } from "qdollar-super-quick-recognizer";
 
 export default createMicrogame({
-	author: "amyspark-ng",
+	authorId: "amyspark-ng",
+	credits: "Music: DevkyRD",
+	description: "Erase the board by clicking and dragging the eraser across the board, rude to use it and not erase it, isn't it?",
+	gachaProbability: 30,
 	id: "erase",
 	bgColor: [31, 16, 42],
-	prompt: "ERASE!",
+	displayName: "ERASE!",
 	duration: 8,
 	hideCursor: true,
-	input: "arrowkeys",
+	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/erase/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
 			ctx.loadSprite("eraser", "sprites/eraser.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 			ctx.loadSprite("c", "sprites/c.png"),
@@ -70,10 +73,10 @@ export default createMicrogame({
 		}
 
 		let camScale = 1.5;
-		let camPos = ctx.center().sub(0, 60);
+		let camPos = ctx.center().add(0, 65);
 		let zoomedIn = true;
-		const offsetPos = ctx.vec2(-300, 90);
-		const storedData = ctx.getStoredData("amyspark-ng:math") ?? undefined;
+		const offsetPosForStoredStrokes = ctx.vec2(-300, 90);
+		const storedData = ctx.getRoundData("amyspark-ng:math") ?? undefined;
 
 		// converts points from the template into strokes that can be drawn
 		const convertPointsIntoVec2Array = (points: Point[]): Vec2[][] => {
@@ -92,11 +95,11 @@ export default createMicrogame({
 		if (storedData) {
 			// only the saved strokes from the previous playthrough
 			ALL_STROKES = [
-				...offsetStrokes(storedData.numberAStrokes, offsetPos.add(150, -50)),
-				...offsetStrokes(storedData.operationStrokes, offsetPos.add(200, -50)),
-				...offsetStrokes(storedData.numberBStrokes, offsetPos.add(250, -50)),
-				...offsetStrokes(storedData.equalStrokes, offsetPos.add(300, -50)),
-				...offsetStrokes(storedData.playerStrokes, offsetPos.add(300, -100)),
+				...offsetStrokes(storedData.numberAStrokes, offsetPosForStoredStrokes.add(150, -50)),
+				...offsetStrokes(storedData.operationStrokes, offsetPosForStoredStrokes.add(200, -50)),
+				...offsetStrokes(storedData.numberBStrokes, offsetPosForStoredStrokes.add(250, -50)),
+				...offsetStrokes(storedData.equalStrokes, offsetPosForStoredStrokes.add(300, -50)),
+				...offsetStrokes(storedData.playerStrokes, offsetPosForStoredStrokes.add(300, -100)),
 			];
 		}
 		else {
@@ -106,8 +109,8 @@ export default createMicrogame({
 					camPos.x + (sx - ctx.center().x) / camScale,
 					camPos.y + (sy - ctx.center().y) / camScale,
 				);
-			const topLeft = toWorld(91, 170).add(0, 100);
-			const bottomRight = toWorld(700, 540);
+			const topLeft = toWorld(91, 170).add(0, 100).sub(0, 120);
+			const bottomRight = toWorld(700, 540).sub(0, 60);
 			const PADDING = 6; // minimum gap between doodles
 
 			const placed: { x1: number; y1: number; x2: number; y2: number; }[] = [];

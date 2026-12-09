@@ -6,7 +6,7 @@ import Microgame from "./core/types/microgame.ts";
  * @returns The key as a "string".
  */
 export function getGameKey(game: Microgame): string {
-	return `${game.author}:${game.id}`;
+	return `${game.authorId}:${game.id}`;
 }
 
 /**
@@ -20,6 +20,18 @@ export function pickKeysInObj<T extends any, R extends keyof T>(obj: T, keys: R[
 		result[prop] = obj[prop];
 		return result;
 	}, {} as Pick<T, R>);
+}
+
+/**
+ * Returns a copy of the object without the keys you pass as param
+ * @param obj The object
+ * @param keys The keys you want to remove from the object
+ * @returns The new object with those keys removed
+ */
+export function omitKeysInObj<T extends object, R extends keyof T>(obj: T, keys: R[]): Omit<T, R> {
+	const result = { ...obj };
+	for (const key of keys) delete result[key];
+	return result;
 }
 
 /** Merge 2 objects and returns a proper cool reference to both, also typed

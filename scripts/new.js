@@ -1,21 +1,35 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const [AUTHOR = "null", ID = "null"] = process.argv.slice(2);
 
 const content = `import createMicrogame from "../../../src/core/functions/createMicrogame";
 
 export default createMicrogame({
-	author: "${AUTHOR}",
+	authorId: "${AUTHOR}",
 	id: "${ID}",
+	// Type your prompt here related to the ID, something like "JUMP"!
+	displayName: "PROMPT!",
+	// Type your game's description here, check the type for ideas
+	description: "My game made by me, thanks :)",
+	// Is there anyone you want to thank? Add here!
+	credits: "I want to thank my mom",
+	// Optional, the sprite you'd want to use instead of the prompt, you can animate it yourself :) 
+	promptSprite: "prompty",
 	bgColor: [31, 16, 42],
-	prompt: Type your prompt here related to the ID, something like "JUMP"!,
-	duration: 8,
+	// The input of your game, the possible options are "arrowkeys", "space", "arrowkeys + space", "mouse"
 	input: "arrowkeys",
+	// Wheter the default game's cursor should be hidden while the game is running
+	hideCursor: false,
+	// The probability of your game unlocking in a gacha-based system
+	gachaProbability: 30,
 	urlPrefix: "authors/${AUTHOR}/${ID}/",
+	duration: 8,
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
-			ctx.loadSprite("icon", "sprites/icon.png"),
+			// ctx.loadSprite("player", "sprites/player.png"),
+			// ctx.loadSound("explosion", "sounds/explosion.png"),
 		]);
 	},
 	start(ctx) {
@@ -31,38 +45,38 @@ try {
 	await mkdir(gameDir, { recursive: true });
 
 	// creates the assets folders
-	await mkdir(gameDir + "/sprites", { recursive: true });
-	await copyFile("public/shared/sprites/icon.png", gameDir + "/sprites/icon.png");
-	await mkdir(gameDir + "/sounds", { recursive: true });
+	await mkdir(join(gameDir, "sprites"), { recursive: true });
+	await copyFile("public/shared/sprites/icon.png", join(gameDir, "sprites", "icon.png"));
+	await mkdir(join(gameDir, "sounds"), { recursive: true });
 
 	// creates the main file and writes content to it
 	await writeFile(filePath, content, "utf8");
 
-	// updates the metadata json
+	// create author.json if it doesn't exist already
+	const authorJsonPath = join("authors", AUTHOR, "author.json");
+
 	try {
-		const fileContent = await readFile("authors_metadata.json", "utf8");
-		const data = JSON.parse(fileContent);
-
-		// make sure that the key for that author exists
-		if (!data["authors"][AUTHOR]) {
-			data["authors"][AUTHOR] = {
-				displayName: AUTHOR,
-				link: "CHANGE YOUR LINK HERE",
-				games: [ID],
-			};
-		}
-		// if the key already exists
-		else {
-			data["authors"][AUTHOR]["games"].push(ID);
-		}
-
-		await writeFile("authors_metadata.json", JSON.stringify(data, null, 2), "utf8");
+		await mkdir(dirname(authorJsonPath), { recursive: true });
+		await writeFile(
+			authorJsonPath,
+			JSON.stringify(
+				{
+					id: AUTHOR,
+					displayName: AUTHOR,
+					link: `${AUTHOR}.com`,
+				},
+			),
+			{ encoding: "utf8" },
+		);
 	}
 	catch (error) {
-		console.error("Failed to update JSON file:", error);
+		// EEXIST means author.json already exists
+		if (error.code !== "EEXIST") {
+			console.error("Failed to create author.json:", error);
+		}
 	}
 
-	console.log(`Created ${filePath} successfully! Updated 'authors_metadata.json' too!`);
+	console.log(`KAPLAYWARE: Created ${filePath} successfully! Make sure to check your author.json is up-to-date too!`);
 }
 catch (err) {
 	console.error("Error:", err);
