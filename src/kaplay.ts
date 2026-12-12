@@ -11,6 +11,7 @@ const k = kaplay({
 	height: 600,
 	focus: true,
 	font: "happy-o",
+	// TODO: make an object since KAPLAYWARE will also use the same buttons
 	buttons: {
 		"up": { "keyboard": ["up", "w"] },
 		"left": { "keyboard": ["left", "a"] },
@@ -23,6 +24,7 @@ const k = kaplay({
 	},
 });
 
+// TODO: figure this out properly
 k.setLayers([
 	"microgame",
 	"game",

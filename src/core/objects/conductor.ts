@@ -1,10 +1,10 @@
 import { GameObj, KEventController } from "kaplay";
 import { MicroAct } from "../functions/MicroAct.ts";
 
-// It's not technically an object but at the same time yes? Looks better in objects folder anyway
-
 /**
  * Small conductor type for beat counting stuff
+ *
+ * It's not technically a (game)Object but at the same time yes? Looks better in objects folder anyway
  */
 export type Conductor = {
 	time: number;

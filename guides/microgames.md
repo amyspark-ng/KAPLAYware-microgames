@@ -1,0 +1,1 @@
+small list of microgame ideas i never got to do but can be ideas for whoever wants to do them :)

@@ -46,9 +46,11 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 	const act: MicroAct = {
 		microScene: microScene,
 		root: createRoot(),
+		// TODO: remove engine, put time at micro act, add a soundchannel per microact and make paused a setter
 		engine: {
 			time: 0,
 			// TODO: migrate all the sounds gist to channels when they get merged
+			// maybe use that branch instead of master for now......
 			sounds: [],
 			disabledSounds: [],
 

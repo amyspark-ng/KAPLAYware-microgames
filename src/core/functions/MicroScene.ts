@@ -1,4 +1,4 @@
-import { AnchorComp, ColorComp, GameObj, MaskComp, PosComp, RectComp, RotateComp, ScaleComp, Vec2 } from "kaplay";
+import { ColorComp, GameObj, MaskComp, PosComp, RectComp, RotateComp, ScaleComp, Vec2 } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 
 /**

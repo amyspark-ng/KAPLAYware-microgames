@@ -1,4 +1,3 @@
-import createLoadContext from "./core/functions/createLoad.ts";
 import { fetchAuthors } from "./core/functions/fetchAuthors.ts";
 import { fetchMicrogame } from "./core/functions/fetchMicrogame.ts";
 import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame.ts";
@@ -58,6 +57,8 @@ k.loadSound("bomb-sizzling", "sounds/bomb/sizzling.ogg");
 if (import.meta.env.AUTHOR == "null" || import.meta.env.ID == "null") {
 	console.warn(`KAPLAYWARE: The keys you've passed are AUTHOR: ${import.meta.env.AUTHOR} and ID: ${import.meta.env.ID}`);
 }
+
+// shouldn't all of this run inside the load that it's down there? do that!
 
 // fetch authors
 GLOBAL_STATE.authors = await fetchAuthors(import.meta.glob<Author>("../authors/*/author.json", {

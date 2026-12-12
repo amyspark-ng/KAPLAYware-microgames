@@ -81,3 +81,5 @@ try {
 catch (err) {
 	console.error("Error:", err);
 }
+
+// TODO: make it check if there's already a microgame with that prompt, just tell the user don't prohibit it

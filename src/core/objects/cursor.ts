@@ -1,6 +1,7 @@
 import { GameObj } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 
+// TODO: make a more robust and modulable cursor, so it also works in KAPLAYware
 // FOR SOME REASON EXPORTING AS DEFAULT CAUSES WEIRD BEHAVIOUR, DO NOT
 export let GAME_CURSOR: GameObj<{
 	hide: boolean;

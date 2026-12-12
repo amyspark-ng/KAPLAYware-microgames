@@ -14,6 +14,11 @@ import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame
 k.setCursor("none");
 k.setVolume(1);
 
+// TODO: make it so space plays your game and escape opens a menu that shows all of the icons, so you can scroll between microgames
+// more coolingly (something like a grid, when one is hovered over it will tell you info about it (name author, time, etc))
+
+// basically rewrite this whole scene :( and finally get a good understanding on how the core plainly works
+
 k.scene("main", () => {
 	let paused = true;
 	let state = "RUNNING";
@@ -281,6 +286,7 @@ k.scene("main", () => {
 	});
 });
 
+// TODO: what?
 k.onLoad(() => {
 	k.go("main");
 });
