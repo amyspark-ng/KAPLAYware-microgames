@@ -4,8 +4,7 @@ import { assets } from "@kaplayjs/crew";
 type Friend = keyof typeof assets | `${keyof typeof assets}-o`;
 type AtFriend = `@${Friend}`;
 
-export function modifyPlug(k: KAPLAYCtx) {
-	const oldArea = k.area;
+export function modifySpritePlug(k: KAPLAYCtx) {
 	const oldSprite = k.sprite;
 
 	return {
@@ -16,4 +15,4 @@ export function modifyPlug(k: KAPLAYCtx) {
 	};
 }
 
-export default modifyPlug;
+export default modifySpritePlug;

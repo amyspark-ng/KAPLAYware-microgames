@@ -4,7 +4,7 @@ import { GameObj, KEventController, PosComp, SpriteComp } from "kaplay";
 import { MicroDirector } from "../functions/MicroDirector.ts";
 
 /** Little game object that explodes :D */
-export type GameBomb = {
+export type Bomb = {
 	/** The root GameObj */
 	root: GameObj<PosComp>;
 	bombSpr: GameObj<SpriteComp>;
@@ -24,11 +24,11 @@ export type GameBomb = {
 };
 
 /**
- * Adds a {@link GameBomb `GameBomb`} to explode mueheheh.
+ * Adds a {@link Bomb `GameBomb`} to explode mueheheh.
  * @param microAct
  * @returns GameBomb
  */
-export function addBomb(microAct: MicroAct): GameBomb {
+export function addBomb(microAct: MicroAct): Bomb {
 	const ctx = microAct.ctx;
 	let isLit = false;
 
@@ -222,7 +222,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
  * @returns A function that will return the bomb when it exists. smart eh?
  */
 export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector) {
-	let bomb: GameBomb = null;
+	let bomb: Bomb = null;
 	let hasSetResult = false;
 
 	microAct.ctx.add([]).onUpdate(() => {

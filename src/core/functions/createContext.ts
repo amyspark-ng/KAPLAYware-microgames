@@ -212,6 +212,10 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			// only stores the currentBombSprite, when bomb is instantiated it will look up this value
 			microDirector.currentBombSprite = spr;
 		},
+
+		setCursor(spr) {
+			k.getGameCursor().setSprite(spr);
+		},
 	} as MicrogameContext;
 }
 

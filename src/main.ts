@@ -1,10 +1,9 @@
 import { createMicroAct } from "./core/functions/MicroAct.ts";
 import { getGameKey, scrollIndex } from "./utils.ts";
-import { GAME_CURSOR } from "./core/objects/cursor.ts";
 import createMicroDirector from "./core/functions/MicroDirector.ts";
 import createMicroScene from "./core/functions/MicroScene.ts";
 import k from "./kaplay.ts";
-import { GameBomb, setupExplosive } from "./core/objects/bomb.ts";
+import { Bomb, setupExplosive } from "./core/objects/bomb.ts";
 import createMicrogameContext from "./core/functions/createContext.ts";
 import { KEventController } from "kaplay";
 import GLOBAL_STATE from "./globalstate.ts";
@@ -20,6 +19,7 @@ k.setVolume(1);
 // basically rewrite this whole scene :( and finally get a good understanding on how the core plainly works
 
 k.scene("main", () => {
+	// TODO: extremely busted, re do
 	let paused = true;
 	let state = "RUNNING";
 
@@ -44,7 +44,7 @@ k.scene("main", () => {
 	const microDirector = createMicroDirector(k, [...GLOBAL_STATE.microgames], import.meta.env.SPEED);
 	const microAct = createMicroAct(k, microScene);
 	microAct.paused = paused;
-	let bombChecker: () => GameBomb = null;
+	let bombChecker: () => Bomb = null;
 	let clickForLoad: KEventController = null;
 
 	function addStatic() {
@@ -245,12 +245,12 @@ k.scene("main", () => {
 		}
 
 		if (!selectedGame()) {
-			GAME_CURSOR.hide = false;
+			k.getGameCursor().hide = false;
 			return;
 		}
 
-		if (!selectedGame().hideCursor || paused) GAME_CURSOR.hide = false;
-		else GAME_CURSOR.hide = true;
+		if (!selectedGame().hideCursor || paused) k.getGameCursor().hide = false;
+		else k.getGameCursor().hide = true;
 
 		// just in case
 		if (bombChecker) bombChecker();
@@ -289,5 +289,6 @@ k.scene("main", () => {
 
 // TODO: what?
 k.onLoad(() => {
+	k.createCursor();
 	k.go("main");
 });

@@ -175,10 +175,24 @@ export default createMicrogame({
 			ctx.opacity(),
 			ctx.pos(ctx.center().x, ctx.center().y + 50),
 			ctx.rotate(ctx.rand(0, 360)),
-			ctx.area({ scale: ctx.vec2(0.85), shape: getHexagonShape(ctx), cursor: "" }),
+			ctx.area({ scale: ctx.vec2(0.85), shape: getHexagonShape(ctx) }),
 			ctx.scale(),
-			"cursor-hover",
 		]);
+
+		// TODO: fix the issue where onHover() runs even tho hexagon's tree is paused
+		// kaplay issue
+		hexagon.onHover(() => {
+			ctx.setCursor("pointer");
+		});
+
+		hexagon.onClick(() => {
+			ctx.setCursor("down");
+			ctx.onButtonRelease("click", () => ctx.setCursor("pointer"));
+		});
+
+		hexagon.onHoverEnd(() => {
+			ctx.setCursor("cursor");
+		});
 
 		hexagon.onUpdate(() => {
 			const hexagonClicked = hexagon.isHovering() && ctx.isButtonDown("click");

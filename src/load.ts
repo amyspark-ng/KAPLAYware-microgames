@@ -1,7 +1,6 @@
 import { fetchAuthors } from "./core/functions/fetchAuthors.ts";
 import { fetchMicrogame } from "./core/functions/fetchMicrogame.ts";
 import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame.ts";
-import { loadCursor } from "./core/objects/cursor.ts";
 import { Author } from "./core/types/author.ts";
 import Microgame from "./core/types/microgame.ts";
 import GLOBAL_STATE from "./globalstate.ts";
@@ -9,7 +8,7 @@ import k from "./kaplay.ts";
 import { getGameKey } from "./utils.ts";
 
 // # LOADING CURSOR #
-loadCursor(k);
+k.loadCursor("sprites/cursors.png");
 
 // # LOADING THE ASSETS#
 k.loadRoot("./"); // A good idea for Itch.io publishing later
