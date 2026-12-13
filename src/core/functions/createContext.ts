@@ -1,3 +1,4 @@
+import { SoundData } from "kaplay";
 import { getGameKey, mergeWithRef, omitKeysInObj, pickKeysInObj } from "../../utils.ts";
 import { gameAPIs, uselessObjAPIs } from "../api.ts";
 import Microgame from "../types/microgame.ts";
@@ -104,9 +105,9 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			return tween;
 		},
 
-		time() {
-			return microAct.engine.time;
-		},
+		time: () => microAct.time,
+		mousePos: () => microAct.mousePos,
+
 		tween: microAct.root.tween,
 		loop: microAct.root.loop,
 		wait: microAct.root.wait,
@@ -147,11 +148,18 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			});
 		},
 
-		// all the functions that need the game to exist
-		play: (src, options) => {
-			src = typeof src == "string" ? (src.startsWith("@") ? src : `${getGameKey(game)}-${src}`) : src;
-			const sound = microAct.engine.play(src, options);
+		playSound: (src, options) => {
+			// if typeof src is string and it doesn't start with "@" then prefix the gamekey
+			src = typeof src == "string" ? (src.startsWith("@") ? src : `${getGameKey(game)}-${src}`) : src as string | SoundData;
+			const sound = microAct.channel.playSound(src, options);
 			return sound;
+		},
+
+		playMusic: (src, options) => {
+			// if typeof src is string and it doesn't start with "@" then prefix the gamekey
+			src = typeof src == "string" ? (src.startsWith("@") ? src : `${getGameKey(game)}-${src}`) : src;
+			const music = microAct.channel.playMusic(src, options);
+			return music;
 		},
 
 		setData(key, data) {

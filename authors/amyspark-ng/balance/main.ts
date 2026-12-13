@@ -14,7 +14,6 @@ export default createMicrogame({
 	urlPrefix: "authors/amyspark-ng/balance/",
 	async load(ctx) {
 		return Promise.all([
-			// TODO: MUSIC
 			ctx.loadSprite("bg-s", "sprites/bg-s.png"),
 			ctx.loadSprite("background", "sprites/background.png"),
 			ctx.loadSprite("background-s", "sprites/background-s.png"),
@@ -39,7 +38,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("windambient", { volume: 0.25, detune: ctx.rand(-100, 100), loop: true });
+		ctx.playSound("windambient", { volume: 0.25, detune: ctx.rand(-100, 100), loop: true });
 
 		const backclouds = ctx.add([ctx.sprite("backclouds"), ctx.pos(), ctx.scale(ctx.rand(0.9, 1.1)), {
 			update() {
@@ -82,7 +81,7 @@ export default createMicrogame({
 		});
 
 		function die(left: boolean) {
-			ctx.play("scream", { detune: ctx.rand(-100, 100) });
+			ctx.playSound("scream", { detune: ctx.rand(-100, 100) });
 			guylegs.destroy();
 			ctx.setResult("lose");
 			ctx.wait(1, () => ctx.finishGame());
@@ -117,13 +116,13 @@ export default createMicrogame({
 
 			if (guytop.angle >= 35 && guytop.frame == 0) {
 				guytop.frame = 1;
-				ctx.play("rope", { speed: 2, detune: ctx.rand(-50, 50) });
+				ctx.playSound("rope", { speed: 2, detune: ctx.rand(-50, 50) });
 				guytop.angle = 0;
 			}
 			else if (guytop.angle <= -20 && guytop.frame == 1) {
 				guytop.frame = 0;
 				guytop.angle = 0;
-				ctx.play("rope", { speed: 2, detune: ctx.rand(-50, 50) });
+				ctx.playSound("rope", { speed: 2, detune: ctx.rand(-50, 50) });
 			}
 
 			// lose conditions
@@ -137,7 +136,7 @@ export default createMicrogame({
 
 		// tightrope sound effect
 		ctx.wait(ctx.rand(1, 3) / ctx.speed, () => {
-			ctx.play("rope", { detune: ctx.rand(-100, 100), volume: 0.6 });
+			ctx.playSound("rope", { detune: ctx.rand(-100, 100), volume: 0.6 });
 		});
 
 		// if (ctx.isHardMode) {
@@ -155,7 +154,7 @@ export default createMicrogame({
 
 		// 		ctx.tween(wind.pos, wind.pos.add(30 * direction, 30 * -direction), 0.25, (p) => wind.pos = p, ctx.easings.easeOutQuint);
 		// 		wind.fadeOut(1 / ctx.speed);
-		// 		ctx.play("wind", { detune: ctx.rand(-100, 100) });
+		// 		ctx.playSound("wind", { detune: ctx.rand(-100, 100) });
 		// 	});
 		// }
 

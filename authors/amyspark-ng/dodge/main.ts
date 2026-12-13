@@ -16,7 +16,6 @@ export default createMicrogame({
 	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return await Promise.all([
-			,
 			ctx.loadCrew("sprite", "sun"),
 
 			ctx.loadSprite("foot", "sprites/foot.png"),
@@ -63,7 +62,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("music", { speed: ctx.speed });
+		ctx.playSound("music", { speed: ctx.speed });
 
 		const clampedSpeed = ctx.clamp(ctx.speed, 1, 1.5);
 		const isSnow = ctx.chance(0.25);
@@ -103,7 +102,7 @@ export default createMicrogame({
 		let enemyTime = enemyHand ? 1.5 : 2;
 		let randomTime = ctx.rand(1, 5);
 
-		const crawl = ctx.play("crawl", { loop: true, paused: true, detune: ctx.rand(0, 50) });
+		const crawl = ctx.playSound("crawl", { loop: true, paused: true, detune: ctx.rand(0, 50) });
 		const floor = ctx.add([
 			ctx.sprite("floor"),
 			ctx.pos(ctx.center().x + ctx.rand(-10, -20), ctx.height() - 30),
@@ -299,11 +298,11 @@ export default createMicrogame({
 					if (marky.isVisuallyColliding(limb)) {
 						ctx.setResult("lose");
 						marky.destroy();
-						ctx.play("squash");
+						ctx.playSound("squash");
 						ctx.wait(0.75 / ctx.speed, () => ctx.finishGame());
 					}
 
-					ctx.play("stomp");
+					ctx.playSound("stomp");
 					ctx.shake(ctx.rand(13, 15));
 					if (ctx.getResult() == undefined) {
 						ctx.tween(limb.pos.y, highLimb, 0.35 / ctx.speed, (p) => limb.pos.y = p, ctx.easings.easeOutExpo);

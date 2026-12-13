@@ -4,12 +4,12 @@ import { GAME_CURSOR } from "./core/objects/cursor.ts";
 import createMicroDirector from "./core/functions/MicroDirector.ts";
 import createMicroScene from "./core/functions/MicroScene.ts";
 import k from "./kaplay.ts";
-import "./load.ts";
 import { GameBomb, setupExplosive } from "./core/objects/bomb.ts";
 import createMicrogameContext from "./core/functions/createContext.ts";
 import { KEventController } from "kaplay";
 import GLOBAL_STATE from "./globalstate.ts";
 import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame.ts";
+import "./load.ts";
 
 k.setCursor("none");
 k.setVolume(1);
@@ -43,7 +43,7 @@ k.scene("main", () => {
 	const microScene = createMicroScene(k);
 	const microDirector = createMicroDirector(k, [...GLOBAL_STATE.microgames], import.meta.env.SPEED);
 	const microAct = createMicroAct(k, microScene);
-	microAct.engine.pauseEverything(paused);
+	microAct.paused = paused;
 	let bombChecker: () => GameBomb = null;
 	let clickForLoad: KEventController = null;
 
@@ -95,7 +95,9 @@ k.scene("main", () => {
 			microDirector.onFinish(() => {
 				paused = true;
 				state = "FINISHED";
-				microAct.engine.pauseEverything(true);
+				microAct.paused = true;
+				// get rid of all sounds
+				microAct.channel.clearAll();
 			});
 		}
 		else {
@@ -262,8 +264,7 @@ k.scene("main", () => {
 		if (!GLOBAL_STATE.microgames.includes(selectedGame())) return;
 
 		paused = !paused;
-		// TODO: sounds work weird when pausing and unpausing fast
-		microAct.engine.pauseEverything(paused);
+		microAct.paused = paused;
 		// restart the game
 		if (state == "FINISHED" || state == "LOADED") {
 			state = "RUNNING";

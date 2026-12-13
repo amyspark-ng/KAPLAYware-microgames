@@ -87,7 +87,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("music", { speed: ctx.speed });
+		ctx.playSound("music", { speed: ctx.speed });
 		// Will get hard the third time you play it
 		const isHard = ctx.getRoundData() > 2;
 
@@ -158,7 +158,7 @@ export default createMicrogame({
 
 			if (won) {
 				littleguy.frame = 1;
-				ctx.play("marker");
+				ctx.playSound("marker");
 
 				ctx.wait(0.35 / ctx.speed, () => {
 					daystext.frame = 1;
@@ -166,7 +166,7 @@ export default createMicrogame({
 					ctx.wait(0.35 / ctx.speed, () => {
 						littleguy.frame = 2;
 						ctx.addConfetti({ pos: ctx.vec2(ctx.center().x, ctx.height()) });
-						ctx.play("confetti", { detune: ctx.rand(-50, 50) });
+						ctx.playSound("confetti", { detune: ctx.rand(-50, 50) });
 					});
 				});
 				const flash = ctx.add([
@@ -184,7 +184,7 @@ export default createMicrogame({
 			else {
 				lost = true;
 				littleguy.frame = 1;
-				ctx.play("marker");
+				ctx.playSound("marker");
 				ctx.wait(0.35 / ctx.speed, () => {
 					littleguy.frame = 0;
 					daystext.frame = 2;
@@ -210,7 +210,7 @@ export default createMicrogame({
 					flash.fadeOut(0.5).onEnd(() => flash.destroy());
 					ctx.tween(ctx.mulfok.RED, ctx.mulfok.YELLOW, 1 / ctx.speed, (p) => machinelight.color = p, ctx.easings.easeOutQuint);
 					ctx.tween(ctx.mulfok.RED, ctx.mulfok.YELLOW, 1 / ctx.speed, (p) => alarmlight.color = p, ctx.easings.easeOutQuint);
-					const sound = ctx.play("buzzer");
+					const sound = ctx.playSound("buzzer");
 					ctx.wait(sound.duration() / ctx.speed * 2, () => playSound());
 				}
 
@@ -280,7 +280,7 @@ export default createMicrogame({
 
 			box.addItem = (item: GameObj) => {
 				itemsLeftToSort--;
-				ctx.play("box", { detune: ctx.rand(-50, 50) });
+				ctx.playSound("box", { detune: ctx.rand(-50, 50) });
 
 				if (!box.spriteWhitelist.includes(item.sprite)) finishGame(false);
 				if (itemsLeftToSort == 0 && !lost) finishGame(true);
@@ -301,7 +301,7 @@ export default createMicrogame({
 		}
 
 		function scrollConveyor() {
-			ctx.play("conveyor", { detune: ctx.rand(-50, 50) });
+			ctx.playSound("conveyor", { detune: ctx.rand(-50, 50) });
 			conveyor.vroom = true;
 			ctx.tween(0.9, 1, 0.5 / ctx.speed, (p) => machineScale.y = p, ctx.easings.easeOutQuint);
 			ctx.tween(OnLight, OffLight, 1 / ctx.speed, (p) => machinelight.color = p, ctx.easings.easeOutQuint);

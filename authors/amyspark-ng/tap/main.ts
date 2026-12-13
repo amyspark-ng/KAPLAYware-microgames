@@ -32,7 +32,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("tapsong", { speed: ctx.speed, loop: true });
+		ctx.playSound("tapsong", { speed: ctx.speed, loop: true });
 		const screen = ctx.add([ctx.sprite("screen"), ctx.color(ctx.mulfok.VOID_PURPLE)]);
 		const screenframe = ctx.add([ctx.sprite("screenframe"), ctx.pos(ctx.center()), ctx.anchor("center")]);
 		const hand = ctx.add([ctx.sprite("hand"), ctx.pos(), ctx.z(2)]);
@@ -67,19 +67,19 @@ export default createMicrogame({
 
 		function monkeyWrong() {
 			lost = true;
-			ctx.play("monkeysad", { detune: ctx.rand(-50, 50) });
+			ctx.playSound("monkeysad", { detune: ctx.rand(-50, 50) });
 			ctx.get("number").forEach((n) => n.destroy());
 			ctx.tween(ctx.mulfok.DARK_RED, ctx.mulfok.VOID_VIOLET, 0.5 / ctx.speed, (p) => screen.color = p, ctx.easings.easeOutQuint);
 			const monkey = ctx.add([ctx.sprite("monkeysadscreen"), ctx.opacity(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
 			ctx.tween(0, 0.25, 0.5 / ctx.speed, (p) => monkey.opacity = p, ctx.easings.easeOutQuint);
-			ctx.play("buzzer", { detune: ctx.rand(-50, 50) });
+			ctx.playSound("buzzer", { detune: ctx.rand(-50, 50) });
 			ctx.setResult("lose");
 			ctx.wait(1 / ctx.speed, () => finishGame());
 		}
 
 		function monkeyGood() {
 			if (ctx.getResult()) return;
-			ctx.play("monkey", { detune: ctx.rand(50, 100) });
+			ctx.playSound("monkey", { detune: ctx.rand(50, 100) });
 			ctx.tween(ctx.mulfok.BEAN_GREEN, ctx.mulfok.VOID_PURPLE, 0.5 / ctx.speed, (p) => screen.color = p, ctx.easings.easeOutQuint);
 			const monkey = ctx.add([ctx.sprite("monkeyscreen"), ctx.opacity(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
 			ctx.tween(0, 0.25, 0.5 / ctx.speed, (p) => monkey.opacity = p, ctx.easings.easeOutQuint);
@@ -117,7 +117,7 @@ export default createMicrogame({
 
 			ctx.wait(0.75 / ctx.speed, () => {
 				banana.frame = 1;
-				ctx.play("bite2");
+				ctx.playSound("bite2");
 				ctx.shake(10);
 
 				const particleSpeed = ctx.vec2(0, 500).scale(ctx.speed);
@@ -185,7 +185,7 @@ export default createMicrogame({
 
 					square.destroy();
 					squaresDestroyed++;
-					ctx.play("tap", { detune: squaresDestroyed * 10 });
+					ctx.playSound("tap", { detune: squaresDestroyed * 10 });
 					const flash = ctx.add([ctx.rect(50, 50), ctx.opacity(), ctx.anchor("center"), ctx.pos(square.pos)]);
 					flash.fadeOut(0.35 / ctx.speed, ctx.easings.easeOutQuint).onEnd(() => {
 						flash.destroy();
@@ -224,7 +224,7 @@ export default createMicrogame({
 					if (number.n == numbers[numbersHit.length]) {
 						numbersHit.push(number.n);
 						number.destroy();
-						ctx.play("tap", { detune: ctx.map(numbersHit.length, 0, numbers.length, 0, 100) });
+						ctx.playSound("tap", { detune: ctx.map(numbersHit.length, 0, numbers.length, 0, 100) });
 						const flash = ctx.add([ctx.rect(50, 60), ctx.opacity(), ctx.anchor("center"), ctx.pos(number.pos)]);
 						flash.fadeOut(0.35 / ctx.speed, ctx.easings.easeOutQuint).onEnd(() => {
 							flash.destroy();

@@ -1,4 +1,4 @@
-import { LoadSpriteSrc, SpriteAtlasData } from "kaplay";
+import { Asset, LoadSpriteSrc, SoundData, SpriteAtlasData } from "kaplay";
 import { loadAPIs } from "../api.ts";
 import LoadContext from "../types/LoadContext.ts";
 import Microgame from "../types/microgame.ts";
@@ -13,23 +13,7 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 		loadCtx[api] = k[api] as any;
 	}
 
-	// patch loadXXX() functions to scoped asset names
-	const loaders = [
-		"loadSharedSprite",
-		"loadSharedSound",
-		"loadSprite",
-		"loadCrew",
-		"loadSpriteAtlas",
-		"loadAseprite",
-		"loadJSON",
-		"loadSound",
-		"loadFont",
-		"loadBitmapFont",
-		"loadShader",
-		"loadShaderURL",
-	] as const;
-
-	for (const loader of loaders) {
+	for (const loader of [...loadAPIs, "loadSharedSprite", "loadSharedSound", "loadSharedMusic"]) {
 		if (loader === "loadSharedSprite") {
 			loadCtx.loadSharedSprite = (name, url, opt) => {
 				k.loadRoot("./");
@@ -44,6 +28,14 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 				const result = k.loadSound(`${getGameKey(game)}-${name}`, `shared/sounds/${url}`);
 				k.loadRoot(game.urlPrefix);
 				return result;
+			};
+		}
+		else if (loader === "loadSharedMusic") {
+			loadCtx.loadSharedMusic = (name, url) => {
+				k.loadRoot("./");
+				const result = k.loadMusic(`${getGameKey(game)}-${name}`, `shared/music/${url}`);
+				k.loadRoot(game.urlPrefix);
+				return result as unknown as string;
 			};
 		}
 		else if (loader === "loadSpriteAtlas") {

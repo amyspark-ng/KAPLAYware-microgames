@@ -44,7 +44,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("piriri", { detune: ctx.rand(-50, 50), speed: ctx.rand(0.8, 1.1) });
+		ctx.playSound("piriri", { detune: ctx.rand(-50, 50), speed: ctx.rand(0.8, 1.1) });
 		ctx.shake(5);
 		ctx.add([ctx.sprite("background")]);
 		ctx.add([ctx.sprite("glassoverlay"), ctx.z(998)]);
@@ -77,7 +77,7 @@ export default createMicrogame({
 			ctx.area({ isSensor: true, scale: ctx.vec2(0.5), offset: ctx.vec2(0, 25) }),
 		]);
 
-		const gearSound = ctx.play("gear", { loop: true });
+		const gearSound = ctx.playSound("gear", { loop: true });
 		ctx.add([]).onUpdate(() => {
 			const mov = ctx.vec2();
 			mov.x = ctx.isButtonDown("left") ? -1 : ctx.isButtonDown("right") ? 1 : 0;
@@ -104,13 +104,13 @@ export default createMicrogame({
 		const input = ctx.add([]);
 		input.onButtonPress("space", () => {
 			// this only occurs when it's first pressed
-			ctx.play("trap", { detune: ctx.rand(-150, 150) });
+			ctx.playSound("trap", { detune: ctx.rand(-150, 150) });
 			const plushes = ctx.get<SpriteComp | AreaComp | ScaleComp | PosComp | BodyComp | RotateComp>("plush");
 			const collidingPlushes = plushes.filter((plush) => claw.isColliding(plush));
 			const grabbedPlush = collidingPlushes.find((plush) => plush.sprite.slice(1) == specialName) ?? collidingPlushes[0];
 
 			if (grabbedPlush) {
-				ctx.play("squeak", { volume: 1.5 });
+				ctx.playSound("squeak", { volume: 1.5 });
 				claw.frame = 1;
 				// @ts-ignore
 				grabbedPlush.setParent(claw, { keep: {} });
@@ -140,11 +140,11 @@ export default createMicrogame({
 								ctx.wait(0.5 / ctx.speed, () => {
 									obj.destroy();
 									ctx.shake(5);
-									ctx.play("coindropping", { detune: ctx.rand(-50, 50), speed: ctx.rand(0.8, 1.1) });
+									ctx.playSound("coindropping", { detune: ctx.rand(-50, 50), speed: ctx.rand(0.8, 1.1) });
 									if (isPlushSpecial) {
-										ctx.play("win");
+										ctx.playSound("win");
 										ctx.wait(0.5 / ctx.speed, () => {
-											ctx.play("yippee", { detune: ctx.rand(-50, 50), speed: ctx.rand(0.8, 1.1) });
+											ctx.playSound("yippee", { detune: ctx.rand(-50, 50), speed: ctx.rand(0.8, 1.1) });
 
 											const boomSquare = ctx.add([
 												ctx.sprite("boomsquare"),
@@ -179,7 +179,7 @@ export default createMicrogame({
 									else {
 										ctx.setResult("lose");
 										ctx.wait(0.5 / ctx.speed, () => {
-											ctx.play("aww", { speed: 0.75, detune: 500 });
+											ctx.playSound("aww", { speed: 0.75, detune: 500 });
 											ctx.wait(0.5 / ctx.speed, () => {
 												ctx.shake(10);
 												ctx.add([
@@ -283,7 +283,7 @@ export default createMicrogame({
 		ctx.onTimeout(() => {
 			if (ctx.getResult()) return;
 			ctx.setResult("lose");
-			ctx.play("aww", { speed: 0.75, detune: 500 });
+			ctx.playSound("aww", { speed: 0.75, detune: 500 });
 			ctx.wait(0.5 / ctx.speed, () => {
 				ctx.shake(10);
 				ctx.add([

@@ -74,7 +74,7 @@ export default createMicrogame({
 			{
 				cJump() {
 					dino.jump(1100);
-					ctx.play("jump", { detune: ctx.rand(-50, 50) });
+					ctx.playSound("jump", { detune: ctx.rand(-50, 50) });
 				},
 			},
 		]);
@@ -264,7 +264,7 @@ export default createMicrogame({
 			game.paused = true;
 			dino.frame = 4;
 			ctx.setResult("lose");
-			ctx.play("jump", { detune: -500, speed: 0.5 });
+			ctx.playSound("jump", { detune: -500, speed: 0.5 });
 			ctx.add([ctx.sprite("gameover"), ctx.color(isDarkMode ? ctx.WHITE : DARK_COLOR)]);
 			ctx.wait(2 / ctx.speed, () => finishGame());
 			const comet = ctx.add([
@@ -274,7 +274,7 @@ export default createMicrogame({
 			]);
 
 			ctx.tween(comet.pos, dino.pos, 0.25 / ctx.speed, (p) => comet.pos = p).onEnd(() => {
-				ctx.play("explosion");
+				ctx.playSound("explosion");
 				const kaboom = ctx.add([
 					ctx.sprite("kaboom"),
 					ctx.pos(dino.pos),
@@ -300,7 +300,7 @@ export default createMicrogame({
 				ctx.color(isDarkMode ? DARK_COLOR : ctx.WHITE),
 			]);
 			game.destroy();
-			ctx.play("wifi");
+			ctx.playSound("wifi");
 			ctx.add([ctx.sprite("wifi"), ctx.color(isDarkMode ? ctx.WHITE : DARK_COLOR)]);
 			ctx.wait(1 / ctx.speed, () => finishGame());
 		});

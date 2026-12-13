@@ -248,7 +248,7 @@ export default createMicrogame({
 								vec2.forEach((p) => chalkParticle(p));
 							});
 							playerStrokes = [];
-							ctx.play("erase", { speed: 1.5, detune: ctx.rand(-50, 50) });
+							ctx.playSound("erase", { speed: 1.5, detune: ctx.rand(-50, 50) });
 						}
 					}
 					else {
@@ -261,7 +261,7 @@ export default createMicrogame({
 
 		let time = 0;
 		let drawing = false;
-		let drawSound = ctx.play("draw", { paused: true, loop: true });
+		let drawSound = ctx.playSound("draw", { paused: true, loop: true });
 		ctx.add([]).onUpdate(() => {
 			chalk.pos = ctx.mousePos();
 			drawSound.detune = ctx.lerp(drawSound.detune, ctx.rand(-100, 100), 0.5);
@@ -299,7 +299,7 @@ export default createMicrogame({
 			if (withinEdges && !ctx.getResult()) {
 				if (eraser.isHovering()) return;
 				if (ctx.isButtonPressed("click")) {
-					ctx.play("press", { detune: ctx.rand(-100, 100) });
+					ctx.playSound("press", { detune: ctx.rand(-100, 100) });
 					playerStrokes.push([]); // starts new stroke
 					drawing = true;
 				}
@@ -401,8 +401,8 @@ export default createMicrogame({
 					];
 				});
 
-				if (ctx.getResult() == "win") ctx.play("yeah", { speed: ctx.rand(1.1, 1.4), detune: ctx.rand(-100, -150) });
-				else ctx.play("bwomp", { detune: ctx.rand(-50, 50) });
+				if (ctx.getResult() == "win") ctx.playSound("yeah", { speed: ctx.rand(1.1, 1.4), detune: ctx.rand(-100, -150) });
+				else ctx.playSound("bwomp", { detune: ctx.rand(-50, 50) });
 
 				paper.onDraw(() => {
 					if (ctx.getResult() == "lose") {

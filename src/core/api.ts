@@ -36,7 +36,8 @@ export const gameAPIs = [
 	"timer",
 
 	// functions
-	"play",
+	"playSound",
+	"playMusic",
 	"width",
 	"height",
 	"mousePos",
@@ -170,11 +171,13 @@ export const loadAPIs = [
 	"loadAseprite",
 	"loadJSON",
 	"loadSound",
+	"loadMusic",
 	"loadFont",
 	"loadBitmapFont",
 	"loadShader",
 	"loadShaderURL",
 	"load",
+	// mine
 ] as const;
 
 export const uselessObjAPIs = [

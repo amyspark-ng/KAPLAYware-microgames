@@ -114,7 +114,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
 		bomb.trigger("explode");
 		destroy();
 		microAct.ctx.addKaboom(bombSpr.pos, { speed: 1, comps: [microAct.ctx.z(1000)] });
-		microAct.engine.play("bomb-explosion");
+		microAct.channel.playSound("bomb-explosion");
 		hasExploded = true;
 	}
 
@@ -135,7 +135,7 @@ export function addBomb(microAct: MicroAct): GameBomb {
 			beatsLeft--;
 			const tweenMult = 2 - beatsLeft + 1; // goes from 1 to 3;
 			microAct.root.tween(ctx.vec2(1).add(0.33 * tweenMult), ctx.vec2(1).add((0.33 * tweenMult) / 2), 0.5 / 3, (p) => bombSpr.scale = p, ctx.easings.easeOutQuint);
-			microAct.engine.play("bomb-tick", { detune: 25 * 2 - beatsLeft });
+			microAct.channel.playSound("bomb-tick", { detune: 25 * 2 - beatsLeft });
 			if (beatsLeft == 2) bombSpr.color = ctx.YELLOW;
 			else if (beatsLeft == 1) bombSpr.color = ctx.RED.lerp(ctx.YELLOW, 0.5);
 			else if (beatsLeft == 0) bombSpr.color = ctx.RED;
@@ -175,8 +175,8 @@ export function addBomb(microAct: MicroAct): GameBomb {
 		fuse.fadeOut(bomb.conductor.beatInterval / 3).onEnd(() => fuse.destroy());
 		numberText?.fadeOut(bomb.conductor.beatInterval / 3).onEnd(() => numberText.destroy());
 		// TODO: make a smoke animation here or something
-		microAct.engine.play("bomb-extinguish", { detune: ctx.rand(-10, 10) });
-		microAct.engine.play("bomb-flower", { detune: ctx.rand(-10, 10) });
+		microAct.channel.playSound("bomb-extinguish", { detune: ctx.rand(-10, 10) });
+		microAct.channel.playSound("bomb-flower", { detune: ctx.rand(-10, 10) });
 		cordtip.play("a");
 	}
 
@@ -230,8 +230,6 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector)
 
 		// TODO: solve the bomb inconsistencies ugh
 		// if there's too little time and already lost let things end naturally
-		// if already won
-
 		// if already won don't add the bomb
 		if (microDirector.lastGameResult != "win") {
 			// 140 IT'S THE HARDCODED BPM

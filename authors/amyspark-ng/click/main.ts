@@ -141,7 +141,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("music", { speed: ctx.speed });
+		ctx.playSound("music", { speed: ctx.speed });
 
 		const SCORE_TO_WIN = Math.round(ctx.randi(15, 30) / ctx.speed);
 		let score = 0;
@@ -200,7 +200,7 @@ export default createMicrogame({
 			score += power;
 			clicksInSecond++;
 			ctx.tween(ctx.vec2(2.25), ctx.vec2(2), 0.75 / ctx.speed, (p) => scoreText.scale = p, ctx.easings.easeOutQuint);
-			ctx.play("clickpress", { detune: ctx.rand(-100, 100) });
+			ctx.playSound("clickpress", { detune: ctx.rand(-100, 100) });
 			scoreText.text = `${score.toString()}/${SCORE_TO_WIN}`;
 			const plusScoreText = ctx.add([
 				ctx.text(`+${power}`),
@@ -215,7 +215,7 @@ export default createMicrogame({
 
 		hexagon.onButtonRelease("click", () => {
 			if (!hexagon.isHovering()) return;
-			ctx.play("clickpress", { detune: ctx.rand(-400, -200) });
+			ctx.playSound("clickpress", { detune: ctx.rand(-400, -200) });
 		});
 
 		const clicksText = ctx.add([
@@ -311,7 +311,7 @@ export default createMicrogame({
 
 		ctx.onTimeout(() => {
 			if (score >= SCORE_TO_WIN) {
-				ctx.play("fullcombo", { detune: ctx.rand(-50, 50) });
+				ctx.playSound("fullcombo", { detune: ctx.rand(-50, 50) });
 				ctx.setResult("win");
 				addComboText(ctx);
 				ctx.addConfetti({ pos: ctx.mousePos() });
@@ -323,7 +323,7 @@ export default createMicrogame({
 				ctx.setResult("lose");
 				ctx.tween(spinspeed, spinspeed * 2, 1 / ctx.speed, (p) => spinspeed = p, ctx.easings.easeOutExpo);
 
-				ctx.play("explode", { detune: ctx.rand(-25, 25), speed: ctx.speed });
+				ctx.playSound("explode", { detune: ctx.rand(-25, 25), speed: ctx.speed });
 				ctx.add([
 					ctx.sprite("explosion", { anim: "a", animSpeed: 1.5 * ctx.speed }),
 					ctx.z(10),

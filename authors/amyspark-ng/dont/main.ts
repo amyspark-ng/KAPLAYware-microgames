@@ -34,7 +34,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.play("music");
+		ctx.playSound("music");
 		const game = ctx.add([ctx.timer()]);
 		const frame = game.add([ctx.sprite("frame"), ctx.z(1)]);
 
@@ -57,7 +57,7 @@ export default createMicrogame({
 			if (ctx.getResult() != undefined) return;
 			ctx.setResult("lose");
 			ctx.flash(ctx.WHITE, 0.2 / ctx.speed);
-			ctx.play("explode", { speed: 0.5 * ctx.speed });
+			ctx.playSound("explode", { speed: 0.5 * ctx.speed });
 
 			button.frame = 1;
 			moon.frame = 1;
@@ -177,7 +177,7 @@ export default createMicrogame({
 		]);
 
 		game.loop(1, () => {
-			ctx.play("tick", { detune: ctx.rand(-50, 50) });
+			ctx.playSound("tick", { detune: ctx.rand(-50, 50) });
 			secondsTab.angle += 6;
 		});
 

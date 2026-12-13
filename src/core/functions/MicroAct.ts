@@ -1,4 +1,4 @@
-import { AudioPlay, ColorComp, GameObj, RectComp, TimerComp } from "kaplay";
+import { AudioChannel, ColorComp, GameObj, RectComp, TimerComp, Vec2 } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import { MicroScene } from "./MicroScene.ts";
 import { MicrogameContext } from "../types/MicrogameContext.ts";
@@ -12,33 +12,50 @@ import { MicrogameContext } from "../types/MicrogameContext.ts";
  */
 export interface MicroAct {
 	microScene: MicroScene;
-	root: GameObj<TimerComp | ColorComp | RectComp>;
-	engine: {
-		time: number;
-		play: PKAPLAYCtx["play"];
-		sounds: AudioPlay[];
-		disabledSounds: AudioPlay[];
-		isPaused(): boolean;
-		pauseEverything(val: boolean): void;
-		setSoundsPaused(newPause: boolean): void;
-		getSoundsPaused(): boolean;
-	};
 	/**
-	 * Resets the whole act
+	 * The root object of this MicroAct, child of the {@link MicroAct.microScene `microScene`}
+	 */
+	root: GameObj<TimerComp | ColorComp | RectComp>;
+	/**
+	 *  The equivalent to {@link PKAPLAYCtx.time() `time()`}
+	 */
+	time: number;
+	/**
+	 * Exists because if not will continue to return the actual one even tho it's paused
+	 */
+	mousePos: Vec2;
+	/**
+	 * Whether the engine is paused or not
+	 */
+	paused: boolean;
+	/**
+	 * The {@link `AudioChannel` AudioChannel} to handle audio in general
+	 */
+	channel: AudioChannel;
+	/**
+	 * Resets the whole act.
+	 *
+	 * 1. Resets gravity and camera
+	 * 2. Removes all objects, re-creates the root
+	 * 3. Removes all sounds
 	 */
 	reset(): void;
+	/**
+	 * The {@link MicrogameContext `MicrogameContext`}
+	 */
 	ctx: MicrogameContext;
 }
 
 /** Creates a {@link MicroAct} */
 export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
-	let _soundsPaused = false;
-	let _isEnginePaused = false;
+	let paused = false;
 
 	function createRoot() {
 		return microScene.scene.add([k.timer(), k.color(), k.rect(microScene.width, microScene.height), k.layer("microgame"), {
 			update() {
-				act.engine.time += k.dt();
+				// no need to check if paused, root will be paused so onUpdate won't run
+				act.time += k.dt();
+				act.mousePos = k.mousePos();
 			},
 		}]);
 	}
@@ -46,76 +63,17 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 	const act: MicroAct = {
 		microScene: microScene,
 		root: createRoot(),
-		// TODO: remove engine, put time at micro act, add a soundchannel per microact and make paused a setter
-		engine: {
-			time: 0,
-			// TODO: migrate all the sounds gist to channels when they get merged
-			// maybe use that branch instead of master for now......
-			sounds: [],
-			disabledSounds: [],
-
-			isPaused() {
-				return _isEnginePaused;
-			},
-
-			getSoundsPaused() {
-				return _soundsPaused;
-			},
-
-			setSoundsPaused(val: boolean) {
-				_soundsPaused = val;
-
-				if (act.engine.getSoundsPaused() == true) {
-					act.engine.sounds.forEach((sound) => {
-						// if it's already paused it's being managed by the actual game
-						if (sound.paused) return;
-
-						// sound is intended to play but sounds were disabled
-						act.engine.disabledSounds.push(sound);
-						sound.paused = true;
-					});
-				}
-				else if (act.engine.getSoundsPaused() == false) {
-					// have to do this because modifying the array while it's doing a forEach
-					// it's not a good idea
-					let newArray = [...act.engine.disabledSounds];
-					act.engine.disabledSounds.forEach((sound, index) => {
-						// re enable the good sounds
-						newArray.splice(index, 1)[0];
-						sound.paused = false;
-					});
-					act.engine.disabledSounds = newArray;
-				}
-			},
-
-			play: (src, options) => {
-				const sound = k.play(src, options);
-
-				// this is for sounds that start paused
-				if (options && options.paused) sound.paused = true;
-
-				// if sounds are currently paused by the engine, pause it and add it to disabled sounds
-				if (act.engine.getSoundsPaused() && sound.paused == false) {
-					sound.paused = true;
-					act.engine.disabledSounds.push(sound);
-				}
-
-				act.engine.sounds.push(sound);
-
-				sound.onEnd(() => {
-					act.engine.sounds.splice(act.engine.sounds.indexOf(sound), 1);
-					if (act.engine.disabledSounds.includes(sound)) act.engine.disabledSounds.splice(act.engine.disabledSounds.indexOf(sound), 1);
-				});
-
-				return sound;
-			},
-
-			// TODO: handle the intricancies of pausing draw events, if you pause them important things within the game won't be drawn, important
-			pauseEverything(val) {
-				_isEnginePaused = val;
-				act.root.paused = _isEnginePaused;
-				act.engine.setSoundsPaused(_isEnginePaused);
-			},
+		time: 0,
+		mousePos: k.mousePos(),
+		channel: k.createChannel("microActChannel"),
+		get paused() {
+			return paused;
+		},
+		// draw events won't be paused, they're needed
+		set paused(v: boolean) {
+			paused = v;
+			act.root.paused = paused;
+			act.channel.paused = paused;
 		},
 		reset() {
 			if (act.ctx) {
@@ -124,20 +82,15 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 				act.ctx.setCamScale(act.ctx.vec2(1));
 				act.ctx.setCamRot(0);
 			}
+			act.time = 0;
 			// this also restarts all of the events
 			act.root.destroy();
 			act.microScene.fixedObj.removeAll();
 			act.root = createRoot();
-			act.root.paused = _isEnginePaused;
-
-			act.engine.sounds.forEach((sound) => {
-				sound.stop();
-				act.engine.sounds.splice(act.engine.sounds.indexOf(sound, 1));
-			});
-			act.engine.disabledSounds.forEach((sound) => {
-				sound.stop();
-				act.engine.disabledSounds.splice(act.engine.disabledSounds.indexOf(sound, 1));
-			});
+			// and audios
+			act.channel.clearAll();
+			// so the newly created things stay paused
+			act.paused = paused;
 		},
 		ctx: null as unknown as any,
 	};

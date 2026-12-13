@@ -32,16 +32,16 @@ export default createMicrogame({
 			ctx.loadSharedSprite("badderapple", "badderapple.png"),
 
 			ctx.loadSound("rustle", "sounds/bushrustle.mp3"),
-			ctx.loadSound("music", "sounds/music.mp3"),
 			ctx.loadSound("bones", "sounds/bones.ogg"),
+			ctx.loadMusic("music", "sounds/music.mp3"),
 
 			ctx.loadSharedSound("box", "box.ogg"),
 			ctx.loadSharedSound("crunch", "crunch.mp3"),
 		]);
 	},
 	start(ctx) {
-		const music = ctx.play("music", { speed: ctx.speed });
-		ctx.play("rustle", { detune: ctx.rand(-50, 50) });
+		const music = ctx.playMusic("music", { speed: ctx.speed });
+		ctx.playSound("rustle", { detune: ctx.rand(-50, 50) });
 
 		// don't multiply by ctx.dt() ctx.move() already works with it
 		const SPEED = 450 * ctx.speed;
@@ -178,7 +178,7 @@ export default createMicrogame({
 				basket.frame = 2 - goodApples.length;
 
 				ctx.tween(ctx.vec2(3), ctx.vec2(1.5), 0.35 / ctx.speed, (p) => bean.scale = p, ctx.easings.easeOutQuint);
-				ctx.play("box", { detune: ctx.rand(-50, 50), speed: 1.25 * ctx.speed });
+				ctx.playSound("box", { detune: ctx.rand(-50, 50), speed: 1.25 * ctx.speed });
 
 				if (goodApples.length == 0) {
 					ctx.setResult("win");
@@ -186,7 +186,7 @@ export default createMicrogame({
 
 					for (let i = 0; i < 2; i++) {
 						ctx.wait(0.5 / ctx.speed * i + 0.1, () => {
-							ctx.play("crunch", { detune: ctx.rand(-50, 50) });
+							ctx.playSound("crunch", { detune: ctx.rand(-50, 50) });
 							basket.frame -= 1;
 							ctx.tween(ctx.vec2(1), ctx.vec2(1.5), 0.25 / ctx.speed, (p) => bean.scale = p, ctx.easings.easeOutQuint);
 						});
@@ -202,14 +202,14 @@ export default createMicrogame({
 				bean.canMove = false;
 
 				bean.sprite = "@skuller";
-				ctx.play("crunch", { detune: ctx.rand(-50, 50) });
+				ctx.playSound("crunch", { detune: ctx.rand(-50, 50) });
 				ctx.tween(ctx.vec2(3), ctx.vec2(1.5), 0.35 / ctx.speed, (p) => bean.scale = p, ctx.easings.easeOutQuint);
 				ctx.tween(1, 0, 0.5 / ctx.speed, (p) => music.volume = p);
 
 				ctx.wait(0.5, () => {
 					// if it's closer to the left die to the left and visceversa
 					ctx.tween(0, Math.sign(bean.angle) * 90, 0.15 / ctx.speed, (p) => bean.angle = p, ctx.easings.easeOutExpo);
-					ctx.play("bones", { detune: ctx.rand(-50, 50) });
+					ctx.playSound("bones", { detune: ctx.rand(-50, 50) });
 					shadow.destroy();
 				});
 

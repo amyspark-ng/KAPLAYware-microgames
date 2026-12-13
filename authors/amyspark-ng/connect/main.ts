@@ -189,7 +189,7 @@ export default createMicrogame({
 					if (!socketWithThisPlug) return;
 					socketWithThisPlug.plug = null;
 					socketWithThisPlug.untag("right");
-					ctx.play("unplug", { detune: ctx.rand(-100, 100) });
+					ctx.playSound("unplug", { detune: ctx.rand(-100, 100) });
 				}
 
 				// this only runs if dragging
@@ -225,7 +225,7 @@ export default createMicrogame({
 				if (!condition) return;
 				draggingPlug.dragging = false;
 				socketObj.plug = draggingPlug;
-				ctx.play("plug", { detune: ctx.rand(-100, 100) });
+				ctx.playSound("plug", { detune: ctx.rand(-100, 100) });
 			});
 
 			if (timesPlayed > 2) {
@@ -317,8 +317,8 @@ export default createMicrogame({
 				ctx.tween(light.pos, ctx.center(), 1 / ctx.speed, (p) => light.pos = p, ctx.easings.easeOutQuint);
 				ctx.tween(light.scale, ctx.vec2(5), 1 / ctx.speed, (p) => light.scale = p, ctx.easings.easeOutQuint);
 				ctx.setResult("win");
-				ctx.play("harp");
-				ctx.play("lighthum");
+				ctx.playSound("harp");
+				ctx.playSound("lighthum");
 				ctx.wait(1.5 / ctx.speed, () => finishGame());
 				ctx.add([ctx.rect(ctx.width(), ctx.height()), ctx.color(ctx.mulfok.VOID_VIOLET), ctx.opacity(0.5), ctx.z(998)]).fadeIn(1, ctx.easings.easeOutQuint);
 				const panel = ctx.add([
@@ -337,7 +337,7 @@ export default createMicrogame({
 
 			if (wrongSockets.length > 0) {
 				ctx.setResult("lose");
-				ctx.play("lightsoff");
+				ctx.playSound("lightsoff");
 
 				wrongSockets.forEach((socket) => {
 					socket.add([

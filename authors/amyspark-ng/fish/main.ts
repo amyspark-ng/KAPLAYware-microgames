@@ -161,7 +161,7 @@ export default createMicrogame({
 		}]);
 		let fishCaught = false;
 
-		ctx.play("ambient", { detune: ctx.rand(-50, 50), seek: ctx.rand(0, 8), loop: true });
+		ctx.playSound("ambient", { detune: ctx.rand(-50, 50), seek: ctx.rand(0, 8), loop: true });
 
 		// sun and clouds
 		const sun = ctx.add([
@@ -236,12 +236,12 @@ export default createMicrogame({
 		function startRaining() {
 			ctx.wait(0.25 / ctx.speed, () => {
 				ctx.wait(0.5 / ctx.speed, () => {
-					ctx.play("thunder");
+					ctx.playSound("thunder");
 					const oldColor = bgRect.color.clone();
 					ctx.tween(bgRect.color.lerp(ctx.WHITE, 0.5), oldColor, 0.5 / ctx.speed, (p) => bgRect.color = p);
 				});
 
-				ctx.play("rain", { loop: true });
+				ctx.playSound("rain", { loop: true });
 				const sadbg = ctx.add([
 					ctx.sprite("sadbg"),
 					ctx.opacity(0),
@@ -359,7 +359,7 @@ export default createMicrogame({
 						fishy.caught = false;
 						fishCaught = fishy.caught;
 						dropped = true;
-						ctx.play("fish", { detune: ctx.rand(-50, 50) });
+						ctx.playSound("fish", { detune: ctx.rand(-50, 50) });
 						speed = 0;
 						swimmingPos = ctx.vec2(ctx.rand(20, ctx.width() - 30), ctx.rand(ctx.center().y - 80, ctx.height() - 30));
 					}
@@ -369,7 +369,7 @@ export default createMicrogame({
 						boat.bop = 15;
 						boat.angle += 5;
 						fishCaught = false;
-						ctx.play("fishboat", { detune: ctx.rand(-50, 50) });
+						ctx.playSound("fishboat", { detune: ctx.rand(-50, 50) });
 						const trappedFish = boat.add([
 							ctx.sprite(fishy.sprite),
 							ctx.z(1),
@@ -407,7 +407,7 @@ export default createMicrogame({
 							]);
 
 							let newpaperspeed = 2000 * ctx.speed;
-							ctx.play("news", { detune: ctx.rand(-50, 50), speed: ctx.speed });
+							ctx.playSound("news", { detune: ctx.rand(-50, 50), speed: ctx.speed });
 							ctx.wait(0.3 / ctx.speed, () => {
 								ctx.tween(newpaperspeed, 25, 0.5 / ctx.speed, (p) => newpaperspeed = p, ctx.easings.easeOutQuint);
 								ctx.wait(1.75 / ctx.speed, () => {
@@ -453,13 +453,13 @@ export default createMicrogame({
 				if (ctx.getResult()) return;
 				if (!fishy.isHovering()) {
 					bobberPos.y += 10;
-					ctx.play("rod", { speed: 2, detune: -999, volume: 0.5 });
+					ctx.playSound("rod", { speed: 2, detune: -999, volume: 0.5 });
 				}
 				else {
 					// get all caught fishes in case
 					ctx.get("fish").filter((fish) => fish.caught).forEach((fish) => fish.caught = false);
 					fishy.caught = true;
-					ctx.play("trapfish", { detune: ctx.rand(-50, 50) });
+					ctx.playSound("trapfish", { detune: ctx.rand(-50, 50) });
 					ctx.tween(2, 1, 0.35, (p) => fishy.scale = ctx.vec2(p), ctx.easings.easeOutQuint);
 					fishCaught = fishy.caught;
 
@@ -522,11 +522,11 @@ export default createMicrogame({
 				const explosion = ctx.add([ctx.sprite("explosion", { anim: "a", animSpeed: 2 }), ctx.pos(bomb.pos), ctx.anchor("center"), ctx.z(3)]);
 				explosion.onAnimEnd(() => explosion.destroy());
 				ctx.shake(10);
-				ctx.play("explode");
+				ctx.playSound("explode");
 				ctx.wait(0.5, () => bomb.destroy());
 
 				// all fishes run
-				ctx.play("fishescaping", { detune: ctx.rand(-50, 50) });
+				ctx.playSound("fishescaping", { detune: ctx.rand(-50, 50) });
 				ctx.get("fish").forEach((fish) => {
 					const side = fish.pos.x < ctx.width() / 2 ? -1 : 1;
 					if (side == -1) fish.flipX = true;
@@ -579,7 +579,7 @@ export default createMicrogame({
 		}
 
 		// sound
-		const rodSound = ctx.play("rod", { paused: true, loop: true, detune: 0 });
+		const rodSound = ctx.playSound("rod", { paused: true, loop: true, detune: 0 });
 		let bubbleTime = 0;
 		ctx.add([]).onUpdate(() => {
 			rodSound.paused = !(fishCaught && ctx.isMouseMoved());
@@ -590,7 +590,7 @@ export default createMicrogame({
 
 			if (bubbleTime > ctx.rand(3, 4) / ctx.speed) {
 				bubbleTime = 0;
-				ctx.play("fish", { detune: ctx.rand(-50, 50) });
+				ctx.playSound("fish", { detune: ctx.rand(-50, 50) });
 			}
 		});
 
@@ -599,7 +599,7 @@ export default createMicrogame({
 
 			ctx.setResult("lose");
 			// all fishes run
-			ctx.play("fishescaping", { detune: ctx.rand(-50, 50) });
+			ctx.playSound("fishescaping", { detune: ctx.rand(-50, 50) });
 			ctx.get("fish").forEach((fish) => {
 				const side = fish.pos.x < ctx.width() / 2 ? -1 : 1;
 				if (side == -1) fish.flipX = true;

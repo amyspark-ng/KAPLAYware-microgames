@@ -224,10 +224,10 @@ export default createMicrogame({
 					});
 
 					if (inputtedNumber != realNumber) {
-						ctx.play("dialtone", { detune: ctx.rand(-50, 50) });
+						ctx.playSound("dialtone", { detune: ctx.rand(-50, 50) });
 					}
 					else {
-						ctx.play("phonetalking", { detune: ctx.rand(-50, 50), speed: 1 + ctx.speed / 2 });
+						ctx.playSound("phonetalking", { detune: ctx.rand(-50, 50), speed: 1 + ctx.speed / 2 });
 					}
 				};
 
@@ -240,7 +240,7 @@ export default createMicrogame({
 						if (typeof number === "undefined") baseNumberTone = 12;
 						else if (typeof number === "object") baseNumberTone = 5;
 						if (baseNumberTone != undefined || baseNumberTone != null) {
-							ctx.play("button", { detune: 30 * baseNumberTone + ctx.rand(-20, 20) });
+							ctx.playSound("button", { detune: 30 * baseNumberTone + ctx.rand(-20, 20) });
 						}
 
 						// actual workings

@@ -285,7 +285,7 @@ export default createMicrogame({
 		let erasing = false;
 		let time = 0;
 		let smokeTime = 0;
-		let eraseSound = ctx.play("erase", { paused: true, loop: true, speed: 0.75 });
+		let eraseSound = ctx.playSound("erase", { paused: true, loop: true, speed: 0.75 });
 
 		const getRandomPos = () => {
 			const center = ctx.center();
@@ -294,7 +294,7 @@ export default createMicrogame({
 
 		const win = () => {
 			ctx.setResult("win");
-			ctx.play("clean", { detune: ctx.rand(-50, 50), speed: 0.8 });
+			ctx.playSound("clean", { detune: ctx.rand(-50, 50), speed: 0.8 });
 
 			for (let i = 0; i < ctx.rand(4, 7); i++) {
 				ctx.wait(ctx.rand(0.1, 0.5), () => {
@@ -362,7 +362,7 @@ export default createMicrogame({
 						smokeParticle();
 					}
 
-					ctx.play("press", { detune: ctx.rand(-50, 50) });
+					ctx.playSound("press", { detune: ctx.rand(-50, 50) });
 				}
 
 				if (erasing) {
@@ -395,7 +395,7 @@ export default createMicrogame({
 					ctx.anchor("center"),
 				]);
 
-				ctx.play("throw");
+				ctx.playSound("throw");
 
 				ctx.tween(thrownEraser.pos, ctx.center(), 1 / ctx.speed, (p) => thrownEraser.pos = p, ctx.easings.easeOutQuint);
 				ctx.tween(thrownEraser.scale, ctx.vec2(10), 1 / ctx.speed, (p) => thrownEraser.scale = p, ctx.easings.easeOutQuint).onEnd(() => {
@@ -405,7 +405,7 @@ export default createMicrogame({
 					});
 				});
 				ctx.wait(0.5, () => {
-					ctx.play("hit");
+					ctx.playSound("hit");
 					ctx.shake(10);
 				});
 			}
