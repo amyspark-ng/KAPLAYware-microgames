@@ -165,65 +165,36 @@ export default createMicrogame({
 		const SPEED = 450 * clampedSpeed;
 		let mov = ctx.vec2(0);
 		let lerpMov = ctx.vec2(0);
+		const minDistance = 80;
+		const maxOvershoot = 100;
+
 		marky.onUpdate(() => {
 			randomTime += ctx.dt();
 
-			if (enemyHand) {
-				if (ctx.timeLeft() > 0) {
-					const minDistance = 80;
-					const maxOvershoot = 100;
+			// attack pattern
+			if (ctx.timeLeft() > 0) {
+				// Direction the target is moving
+				const direction = mov.x;
 
-					// Direction the target is moving
-					const direction = mov.x;
+				// Follow marky, but stay behind it
+				let targetX = marky.pos.x - direction * minDistance;
 
-					// Follow marky, but stay behind it
-					let targetX = marky.pos.x - direction * minDistance;
+				// Add a continuously changing overshoot
+				targetX += ctx.wave(
+					-maxOvershoot,
+					maxOvershoot,
+					randomTime * ctx.speed,
+				);
 
-					// Add a continuously changing overshoot
-					targetX += ctx.wave(
-						-maxOvershoot,
-						maxOvershoot,
-						randomTime * ctx.speed,
-					);
-
-					enemy.pos.x = ctx.lerp(
-						enemy.pos.x,
-						targetX,
-						0.05 * ctx.speed,
-					);
-
-					// Screen wrapping
-					if (enemy.pos.x < -100) {
-						enemy.pos.x = ctx.width() + 100;
-					}
-					else if (enemy.pos.x > ctx.width() + 100) {
-						enemy.pos.x = -100;
-					}
-				}
-				else {
-					enemy.pos.y = ctx.lerp(enemy.pos.y, -100, 0.5 * ctx.speed);
-				}
+				targetX = marky.pos.x;
+				enemy.pos.x = ctx.lerp(
+					enemy.pos.x,
+					targetX,
+					0.05 * ctx.speed,
+				);
 			}
 			else {
-				if (ctx.timeLeft() > 0) {
-					enemy.pos.x = ctx.lerp(
-						enemy.pos.x,
-						ctx.wave(-100, ctx.width() + 100, randomTime * clampedSpeed * 1.5),
-						0.05 * clampedSpeed * 1.5,
-					);
-
-					// completely off the left -> appear on the right
-					if (enemy.pos.x < -100) {
-						enemy.pos.x = ctx.width() + 100;
-					}
-					// Completely off the right -> appear on the left
-					else if (enemy.pos.x > ctx.width() + 100) {
-						enemy.pos.x = -100;
-					}
-				}
-				else {
-					enemy.pos.y = ctx.lerp(enemy.pos.y, -100, 0.5 * clampedSpeed);
-				}
+				enemy.pos.y = ctx.lerp(enemy.pos.y, -100, 0.5 * ctx.speed);
 			}
 
 			if (marky.adjusting || !marky.isGrounded()) enemy.area.scale = ctx.vec2(0);
@@ -243,10 +214,7 @@ export default createMicrogame({
 			mov.x = ctx.isButtonDown("left") ? -1 : ctx.isButtonDown("right") ? 1 : 0;
 			lerpMov = ctx.lerp(lerpMov, mov, 0.5);
 			marky.move(lerpMov.scale(SPEED));
-
-			// wrap around the screen
-			if (marky.pos.x <= -marky.width / 2 - 10) marky.pos.x = ctx.width() + marky.width / 2;
-			if (marky.pos.x >= ctx.width() + marky.width / 2 + 10) marky.pos.x = -marky.width / 2;
+			marky.pos.x = ctx.clamp(marky.pos.x, 20, ctx.width() - 20);
 		});
 
 		const topclouds = ctx.add([
