@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 
 const [AUTHOR = "null", ID = "null"] = process.argv.slice(2);
 
-const content = `import createMicrogame from "../../../src/core/functions/createMicrogame";
+const content = `import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 export default createMicrogame({
 	authorId: "${AUTHOR}",

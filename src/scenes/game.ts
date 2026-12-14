@@ -1,6 +1,6 @@
 import createMicroDirector from "../core/functions/MicroDirector.ts";
 import createMicroScene from "../core/functions/MicroScene.ts";
-import { Bomb, setupExplosive } from "../core/objects/bomb.ts";
+import { setupExplosive } from "../core/objects/bomb.ts";
 import k from "../kaplay.ts";
 import "../load.ts";
 import { createMicroAct } from "../core/functions/MicroAct.ts";
@@ -43,13 +43,13 @@ k.scene("game", () => {
 		k.getGameCursor().hide = microgame.hideCursor;
 		microgame.start(microAct.ctx);
 		// bomb's conductor doesn't need to be paused because it's a child of microAct.root
-		setupExplosive(microAct, microDirector);
+		if (!microgame.disableBomb) setupExplosive(microAct, microDirector, microgame.duration);
 		let timeOver = false;
 		microAct.root.onUpdate(() => {
 			if (microDirector.finished) return;
 
 			if (microDirector.timeLeft > 0) {
-				microDirector.timeLeft = microAct.ctx.clamp(microDirector.timeLeft - microAct.ctx.dt(), 0, 20);
+				microDirector.timeLeft = Math.max(0, microDirector.timeLeft - microAct.ctx.dt());
 			}
 
 			if (microDirector.timeLeft <= 0 && !timeOver) {

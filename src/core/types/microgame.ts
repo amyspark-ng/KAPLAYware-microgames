@@ -58,6 +58,8 @@ export default interface Microgame {
 	urlPrefix: string;
 	/**
 	 * How long (in seconds) your game will last for.
+	 *
+	 * Be mindful that if your game is longer than one minute (avoid if not BOSS) it will have a different behaviour.
 	 */
 	duration: number;
 	/**
@@ -91,11 +93,16 @@ export default interface Microgame {
 	 */
 	boss?: boolean;
 	/**
+	 * Whether the bomb shouldn't appear at all.
+	 * @default false
+	 */
+	disableBomb?: boolean;
+	/**
 	 * What controls will be used for your game.
 	 *
 	 * If your game is **BOSS** a special graphic will show up signaling `"all"`.
 	 */
-	input: "arrowkeys" | "space" | "arrowkeys + space" | "mouse" | "all";
+	input: "arrowkeys" | "space" | "arrowkeys + space" | "mouse" | "all" | "keyboard";
 	/**
 	 * Wheter the default cursor of the game should be hidden while this game is running.
 	 * @default true

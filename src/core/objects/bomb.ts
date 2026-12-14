@@ -17,6 +17,7 @@ export type Bomb = {
 	exists(): boolean;
 	onExplode(action: () => void): KEventController;
 	setSprite(spr: string): void;
+	tick(): void;
 
 	readonly isLit: boolean;
 	readonly conductor: Conductor;
@@ -26,9 +27,10 @@ export type Bomb = {
 /**
  * Adds a {@link Bomb `GameBomb`} to explode mueheheh.
  * @param microAct
+ * @param duration If this exists, it will burn the fuse over an amount of time
  * @returns GameBomb
  */
-export function addBomb(microAct: MicroAct): Bomb {
+export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 	const ctx = microAct.ctx;
 	let isLit = false;
 
@@ -87,18 +89,28 @@ export function addBomb(microAct: MicroAct): Bomb {
 
 	let movingFuse = false;
 	bomb.onUpdate(() => {
-		if (beatsLeft < -1) return;
+		if (!duration) {
+			if (beatsLeft < -1) return;
 
-		const width = microAct.ctx.lerp(cord.width, ((microAct.ctx.width() / 2) / 3) * beatsLeft, 0.75);
-		cord.width = width;
-		cordtip.pos.x = width + 31;
+			const width = microAct.ctx.lerp(cord.width, ((microAct.ctx.width() / 2) / 3) * beatsLeft, 0.75);
+			cord.width = width;
+			cordtip.pos.x = width + 31;
 
-		if (beatsLeft == 0 && !movingFuse) {
-			if (cordstart.exists()) cordstart.destroy();
-			fuse.pos.x -= 20;
-			cordtip.opacity = 0;
-			movingFuse = true;
-			microAct.root.tween(fuse.pos.y, fuse.pos.y - 30, bomb.conductor.beatInterval, (p) => fuse.pos.y = p);
+			if (beatsLeft == 0 && !movingFuse) {
+				if (cordstart.exists()) cordstart.destroy();
+				fuse.pos.x -= 20;
+				cordtip.opacity = 0;
+				movingFuse = true;
+				microAct.root.tween(fuse.pos.y, fuse.pos.y - 30, bomb.conductor.beatInterval, (p) => fuse.pos.y = p);
+			}
+		}
+		else {
+			microAct.ctx.debug.log(duration);
+			const width = (microAct.ctx.timeLeft() / 2 / duration) * ctx.width() / 2 + 250;
+			cord.width = width;
+			cordtip.pos.x = width + 31;
+			// move the fuse somehow so it does feel like it's burning
+			// add sparkles like chispitas
 		}
 	});
 
@@ -188,6 +200,7 @@ export function addBomb(microAct: MicroAct): Bomb {
 		lit,
 		extinguish,
 		explode,
+		tick,
 
 		setSprite(spr) {
 			bombSpr.sprite = spr;
@@ -219,42 +232,75 @@ export function addBomb(microAct: MicroAct): Bomb {
  * Sets up the timer at the start of a microgame to explode the bomb
  * @param microAct
  * @param microDirector
+ * @param duration When passed, it will activate an alt behaviour. This makes it so at half time, the bomb appears, divides its duration into 4 and at every fourth it ticks()
  * @returns A function that will return the bomb when it exists. smart eh?
  */
-export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector) {
+export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector, duration?: number) {
 	let bomb: Bomb = null;
 	let hasSetResult = false;
+	let timeAtBombAppear = undefined as number;
+	let tick = 4;
 
 	microAct.ctx.add([]).onUpdate(() => {
 		if (microDirector.finished) return;
 
-		// 140 IT'S THE HARDCODED BPM
-		const beatInterval = 60 / (140 * microDirector.speed);
-		const beatsLeft = microDirector.timeLeft / (60 / (140 * microDirector.speed));
+		if (!duration) {
+			// 140 IT'S THE HARDCODED BPM
+			const beatInterval = 60 / (140 * microDirector.speed);
+			const beatsLeft = microDirector.timeLeft / (60 / (140 * microDirector.speed));
 
-		// if by the time the bomb is supposed to be added there's already a result don't add, it will end anyways
-		if (beatsLeft <= 4 && bomb == null && microDirector.lastGameResult == undefined) {
-			bomb = addBomb(microAct);
-			bomb.bombSpr.sprite = microDirector.currentBombSprite;
-			bomb.root.pos = microAct.ctx.vec2(0, 70);
-			const ctx = microAct.ctx;
-			microAct.root.tween(
-				bomb.root.pos,
-				ctx.vec2(0, -10),
-				beatInterval,
-				(p) => bomb.root.pos = p,
-				ctx.easings.easeOutQuint,
-			);
+			// if by the time the bomb is supposed to be added there's already a result don't add, it will end anyways
+			if (beatsLeft <= 4 && bomb == null && microDirector.lastGameResult == undefined) {
+				timeAtBombAppear = microDirector.timeLeft;
+				bomb = addBomb(microAct);
+				bomb.bombSpr.sprite = microDirector.currentBombSprite;
+				bomb.root.pos = microAct.ctx.vec2(0, 70);
+				const ctx = microAct.ctx;
+				microAct.root.tween(
+					bomb.root.pos,
+					ctx.vec2(0, -10),
+					beatInterval,
+					(p) => bomb.root.pos = p,
+					ctx.easings.easeOutQuint,
+				);
+			}
+
+			if (beatsLeft <= 3 && bomb && !bomb.isLit) {
+				bomb.lit(140 * microDirector.speed);
+			}
+
+			// check when lastGameResult changes to know when to clear the bomb
+			if (microDirector.lastGameResult && !hasSetResult) {
+				hasSetResult = true;
+				if (bomb?.exists() && microDirector.lastGameResult == "win") bomb.extinguish();
+			}
 		}
+		else {
+			if (microDirector.timeLeft / duration <= 0.5 && bomb == null && microDirector.lastGameResult == undefined) {
+				timeAtBombAppear = microDirector.timeLeft;
+				bomb = addBomb(microAct, microDirector.timeLeft);
+				bomb.bombSpr.sprite = microDirector.currentBombSprite;
+				bomb.root.pos = microAct.ctx.vec2(0, 70);
+				const ctx = microAct.ctx;
+				microAct.root.tween(
+					bomb.root.pos,
+					ctx.vec2(0, -10),
+					60 / (140 * microDirector.speed),
+					(p) => bomb.root.pos = p,
+					ctx.easings.easeOutQuint,
+				);
 
-		if (beatsLeft <= 3 && bomb && !bomb.isLit) {
-			bomb.lit(140 * microDirector.speed);
-		}
-
-		// check when lastGameResult changes to know when to clear the bomb
-		if (microDirector.lastGameResult && !hasSetResult) {
-			hasSetResult = true;
-			if (bomb?.exists() && microDirector.lastGameResult == "win") bomb.extinguish();
+				const fourthsOfRemaining = timeAtBombAppear;
+				function tickBomb() {
+					bomb.tick();
+					tick--;
+				}
+				if (microDirector.timeLeft < fourthsOfRemaining * 4 && tick == 4) tickBomb();
+				else if (microDirector.timeLeft < fourthsOfRemaining * 3 && tick == 3) tickBomb();
+				else if (microDirector.timeLeft < fourthsOfRemaining * 2 && tick == 2) tickBomb();
+				else if (microDirector.timeLeft < fourthsOfRemaining * 1 && tick == 1) tickBomb();
+				else if (microDirector.timeLeft < 0) bomb.explode();
+			}
 		}
 	});
 
