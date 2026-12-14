@@ -177,7 +177,6 @@ export const loadAPIs = [
 	"loadShader",
 	"loadShaderURL",
 	"load",
-	// mine
 ] as const;
 
 export const uselessObjAPIs = [

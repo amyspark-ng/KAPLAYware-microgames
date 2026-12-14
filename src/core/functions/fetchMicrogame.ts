@@ -1,22 +1,26 @@
 import Microgame from "../types/microgame.ts";
 
-type Loaders = Record<string, () => Promise<{ default: Microgame; }>>;
+type MicrogameLoaders = Record<string, () => Promise<{ default: Microgame; }>>;
 
-// TODO:
-// import.meta.glob<{ default: Microgame; }>("../authors/*/*/main.{js,ts}");
-// necessary for microgames to load, path is a parameter since in KAPLAYWARE microgames will be in a different path
-export function createMicrogameLoader(path: string): Loaders {
-	return import.meta.glob<{ default: Microgame; }>("../authors/*/*/main.{js,ts}");
+/**
+ * Gets all the loader things for fetching the microgames
+ * @param type Gets the path depending on if you're running from submodule or game
+ * @returns The loaders
+ */
+export function createMicrogameLoader(type: "submodule" | "game"): MicrogameLoaders {
+	// Invalid glob import syntax: Could only use literals
+	// the path is relative to the file it's done in
+	if (type == "submodule") return import.meta.glob<{ default: Microgame; }>("../../../authors/*/*/main.{js,ts}");
+	else return null; // TODO: when game is being done do this
 }
-// do the same for authors (createAuthorsLoader)
 
 /**
  * Gets the Microgame's info without actually loading its assets.
- * @param author
- * @param id
+ * @param path The path to the microgame (relative to the code)
+ * @param loaders The loaders
  * @returns A _promised_ {@link Microgame `Microgame`}
  */
-export async function fetchMicrogame(path: string, loaders: Loaders): Promise<Microgame> {
+export async function fetchMicrogame(path: string, loaders: MicrogameLoaders): Promise<Microgame> {
 	const importer = loaders[path];
 	if (!importer) throw new Error(`Microgame not found at ${path}`);
 
@@ -25,10 +29,10 @@ export async function fetchMicrogame(path: string, loaders: Loaders): Promise<Mi
 		microgame = (await importer()).default;
 	}
 	catch (e) {
-		throw new Error(`Failed to import ${path}`, { cause: e });
+		throw new Error(`KAPLAYWARE: Failed to import ${path}`, { cause: e });
 	}
 
-	if (!microgame) throw new Error(`${path} has no default export. Use "export default createMicrogame({...})"`);
+	if (!microgame) throw new Error(`KAPLAYWARE: ${path} has no default export. Use "export default createMicrogame({...})"`);
 
 	return microgame;
 }

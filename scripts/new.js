@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const [AUTHOR = "null", ID = "null"] = process.argv.slice(2);
@@ -83,3 +83,4 @@ catch (err) {
 }
 
 // TODO: make it check if there's already a microgame with that prompt, just tell the user don't prohibit it
+// TODO: make it throw an error if there's already a microgame with that prompt by an author

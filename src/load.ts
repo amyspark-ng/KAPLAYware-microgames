@@ -1,7 +1,6 @@
-import { fetchAuthors } from "./core/functions/fetchAuthors.ts";
-import { fetchMicrogame } from "./core/functions/fetchMicrogame.ts";
+import { createAuthorsLoader, fetchAuthors } from "./core/functions/fetchAuthors.ts";
+import { createMicrogameLoader, fetchMicrogame } from "./core/functions/fetchMicrogame.ts";
 import { loadMicrogame, loadMicrogameIcon } from "./core/functions/loadMicrogame.ts";
-import { Author } from "./core/types/author.ts";
 import Microgame from "./core/types/microgame.ts";
 import GLOBAL_STATE from "./globalstate.ts";
 import k from "./kaplay.ts";
@@ -9,6 +8,7 @@ import { getGameKey } from "./utils.ts";
 
 // # LOADING CURSOR #
 k.loadCursor("sprites/cursors.png");
+k.loadCrew("sprite", "kaboom", "@kaboom");
 
 // # LOADING THE ASSETS#
 k.loadRoot("./"); // A good idea for Itch.io publishing later
@@ -57,24 +57,17 @@ if (import.meta.env.AUTHOR == "null" || import.meta.env.ID == "null") {
 	console.warn(`KAPLAYWARE: The keys you've passed are AUTHOR: ${import.meta.env.AUTHOR} and ID: ${import.meta.env.ID}`);
 }
 
-// shouldn't all of this run inside the load that it's down there? do that!
-
-// fetch authors
-GLOBAL_STATE.authors = await fetchAuthors(import.meta.glob<Author>("../authors/*/author.json", {
-	eager: true,
-	import: "default",
-}));
-
-// do game fetching
+// # GAME INFO FETCHING #
 const AUTHOR = import.meta.env.AUTHOR == "null" ? "amyspark-ng" : import.meta.env.AUTHOR;
 const ID = import.meta.env.ID == "null" ? "collect" : import.meta.env.ID;
-
-// glob is static, so it can live at module level
-const loaders = import.meta.glob<{ default: Microgame; }>("../authors/*/*/main.{js,ts}");
 
 // fetch the info for every microgame (runs main.ts, NOT load()), then load only the selected one
 await k.load((async () => {
 	try {
+		GLOBAL_STATE.authors = await fetchAuthors(createAuthorsLoader("submodule"));
+
+		const loaders = createMicrogameLoader("submodule");
+
 		const results = await Promise.allSettled(
 			Object.keys(loaders).map((path) => fetchMicrogame(path, loaders)),
 		);

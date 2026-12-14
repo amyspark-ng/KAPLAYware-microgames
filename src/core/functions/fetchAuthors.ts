@@ -15,3 +15,12 @@ export async function fetchAuthors(authorFiles: Record<string, Author>): Promise
 
 	return authors;
 }
+
+/**
+ * @param type Gets the path depending on if you're running from submodule or game
+ * @returns The loaders for the contents of the .json files
+ */
+export function createAuthorsLoader(type: "submodule" | "game") {
+	if (type == "submodule") return import.meta.glob<Author>("../../../authors/*/author.json", { eager: true, import: "default" });
+	else return null; // TODO: when game is being done do this
+}

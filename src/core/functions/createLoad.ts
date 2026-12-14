@@ -9,6 +9,17 @@ import { getGameKey } from "../../utils.ts";
 export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 	const loadCtx = {} as LoadContext;
 
+	function fetchURL(url: string) {
+		return fetch(url).then((res) => {
+			if (!res.ok) throw new Error(`Failed to fetch "${url}"`);
+			return res;
+		});
+	}
+
+	function fetchJSON(path: string) {
+		return fetchURL(path).then((res) => res.json());
+	}
+
 	for (const api of loadAPIs) {
 		loadCtx[api] = k[api] as any;
 	}
@@ -40,21 +51,27 @@ export function createLoadContext(k: PKAPLAYCtx, game: Microgame): LoadContext {
 		}
 		else if (loader === "loadSpriteAtlas") {
 			loadCtx.loadSpriteAtlas = ((src: LoadSpriteSrc, data: SpriteAtlasData | string, repack?: boolean) => {
+				const prefix = getGameKey(game);
+
+				function prefixData(data: SpriteAtlasData) {
+					const scopedData = {};
+					for (const key of Object.keys(data)) {
+						scopedData[`${prefix}-${key}`] = data[key];
+					}
+					return scopedData;
+				}
+
 				if (typeof data === "string") {
-					// TODO: support this again
-					throw new Error(
-						"KAPLAYWARE: You're using loadSpriteAtlas with a JSON file, please use JSON as an object so that we may prefix your sprite keys properly, thank you",
+					return loadCtx.load(
+						new Promise((res, rej) => {
+							fetchJSON(data).then((json) => {
+								k.loadSpriteAtlas(src, prefixData(json)).then(res).catch(rej);
+							});
+						}),
 					);
 				}
 
-				const scopedData: SpriteAtlasData = {};
-				const prefix = getGameKey(game);
-
-				for (const key of Object.keys(data)) {
-					scopedData[`${prefix}-${key}`] = data[key];
-				}
-
-				return k.loadSpriteAtlas(src, scopedData, repack);
+				return k.loadSpriteAtlas(src, prefixData(data), repack);
 			}) as typeof k.loadSpriteAtlas;
 		}
 		else if (loader === "loadCrew") {

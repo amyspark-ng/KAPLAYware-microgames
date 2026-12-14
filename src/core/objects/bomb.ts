@@ -169,7 +169,7 @@ export function addBomb(microAct: MicroAct): Bomb {
 		if (hasExploded) return;
 		if (beatsLeft < 1) return; // if still beats left it's too late to extinguish animation
 		isLit = false;
-		bomb.conductor.paused = true;
+		bomb.conductor.destroy();
 
 		microAct.root.tween(bombSpr.color, ctx.WHITE, bomb.conductor.beatInterval * 0.9, (p) => bombSpr.color = p);
 		fuse.fadeOut(bomb.conductor.beatInterval / 3).onEnd(() => fuse.destroy());
@@ -228,32 +228,27 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector)
 	microAct.ctx.add([]).onUpdate(() => {
 		if (microDirector.finished) return;
 
-		// TODO: solve the bomb inconsistencies ugh
-		// if there's too little time and already lost let things end naturally
-		// if already won don't add the bomb
-		if (microDirector.lastGameResult != "win") {
-			// 140 IT'S THE HARDCODED BPM
-			const beatInterval = 60 / (140 * microDirector.speed);
-			const beatsLeft = microDirector.timeLeft / (60 / (140 * microDirector.speed));
+		// 140 IT'S THE HARDCODED BPM
+		const beatInterval = 60 / (140 * microDirector.speed);
+		const beatsLeft = microDirector.timeLeft / (60 / (140 * microDirector.speed));
 
-			// microAct.bomb != null === hasBombAppeared
-			if (beatsLeft <= 4 && bomb == null) {
-				bomb = addBomb(microAct);
-				bomb.bombSpr.sprite = microDirector.currentBombSprite;
-				bomb.root.pos = microAct.ctx.vec2(0, 70);
-				const ctx = microAct.ctx;
-				microAct.root.tween(
-					bomb.root.pos,
-					ctx.vec2(0, -10),
-					beatInterval,
-					(p) => bomb.root.pos = p,
-					ctx.easings.easeOutQuint,
-				);
-			}
+		// if by the time the bomb is supposed to be added there's already a result don't add, it will end anyways
+		if (beatsLeft <= 4 && bomb == null && microDirector.lastGameResult == undefined) {
+			bomb = addBomb(microAct);
+			bomb.bombSpr.sprite = microDirector.currentBombSprite;
+			bomb.root.pos = microAct.ctx.vec2(0, 70);
+			const ctx = microAct.ctx;
+			microAct.root.tween(
+				bomb.root.pos,
+				ctx.vec2(0, -10),
+				beatInterval,
+				(p) => bomb.root.pos = p,
+				ctx.easings.easeOutQuint,
+			);
+		}
 
-			if (beatsLeft <= 3 && bomb && !bomb.isLit) {
-				bomb.lit(140 * microDirector.speed);
-			}
+		if (beatsLeft <= 3 && bomb && !bomb.isLit) {
+			bomb.lit(140 * microDirector.speed);
 		}
 
 		// check when lastGameResult changes to know when to clear the bomb

@@ -16,11 +16,4 @@ const k = kaplay({
 	buttons: createButtons(),
 });
 
-// TODO: figure this out properly
-k.setLayers([
-	"microgame",
-	"game",
-	"cursor",
-], "game");
-
 export default k;
