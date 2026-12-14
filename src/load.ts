@@ -49,6 +49,7 @@ k.loadSound("bomb-explosion", "sounds/bomb/explosion.ogg");
 k.loadSound("bomb-extinguish", "sounds/bomb/extinguish.ogg");
 k.loadSound("bomb-flower", "sounds/bomb/flower.ogg");
 k.loadSound("bomb-sizzling", "sounds/bomb/sizzling.ogg");
+k.loadSound("bomb-long-sizzling", "sounds/bomb/long_sizzling.ogg");
 
 // # LOADING THE METADATA #
 

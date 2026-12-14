@@ -87,6 +87,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 		ctx.z(999),
 	]);
 
+	let longSizzling = microAct.channel.playSound("bomb-long-sizzling", { volume: 0 });
 	let movingFuse = false;
 	bomb.onUpdate(() => {
 		if (!duration) {
@@ -105,10 +106,22 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 			}
 		}
 		else {
-			microAct.ctx.debug.log(duration);
-			const width = (microAct.ctx.timeLeft() / 2 / duration) * ctx.width() / 2 + 250;
+			const width = ctx.map(microAct.ctx.timeLeft(), 0, duration, 0, ctx.width() / 2 + 250);
 			cord.width = width;
 			cordtip.pos.x = width + 31;
+
+			if (width < (ctx.width() / 2 + 250) / 4 * beatsLeft) {
+				tick();
+			}
+			else if (width == 0 && !hasExploded) {
+				// tick one more time...
+				explode();
+				longSizzling.stop();
+				microAct.channel.clearAudio(longSizzling);
+			}
+
+			longSizzling.volume = ctx.map(width, 0, ctx.width() / 2 + 250, 1, 0);
+			// TODO:
 			// move the fuse somehow so it does feel like it's burning
 			// add sparkles like chispitas
 		}
@@ -121,13 +134,42 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 	}
 
 	let hasExploded = false;
+	// TODO: do a cooler explode function for duration
 	function explode() {
 		if (hasExploded) return;
-		bomb.trigger("explode");
-		destroy();
-		microAct.ctx.addKaboom(bombSpr.pos, { speed: 1, comps: [microAct.ctx.z(1000)] });
-		microAct.channel.playSound("bomb-explosion");
-		hasExploded = true;
+
+		if (!duration) {
+			bomb.trigger("explode");
+			destroy();
+			microAct.ctx.addKaboom(bombSpr.pos, { speed: 1, comps: [microAct.ctx.z(1000)] });
+			microAct.channel.playSound("bomb-explosion");
+			hasExploded = true;
+		}
+		else {
+			bomb.trigger("explode");
+			ctx.setCamScale(1);
+			ctx.setCamPos(ctx.center());
+			ctx.setCamRot(0);
+			// make bomb not fixed
+			bomb.fixed = false;
+
+			// zoom to the bomb in the corner
+			ctx.tween(ctx.getCamScale(), ctx.vec2(5), 0.35, (p) => ctx.setCamScale(p), ctx.easings.easeOutQuint);
+			ctx.tween(ctx.getCamPos(), BOMB_POS.add(-40, 40), 0.35, (p) => ctx.setCamPos(p), ctx.easings.easeOutQuint);
+			ctx.wait(0.35, () => {
+				ctx.tween(ctx.getCamScale(), ctx.vec2(1), 1.5, (p) => ctx.setCamScale(p), ctx.easings.easeOutQuint);
+				ctx.setCamPos(ctx.center());
+				let volume = 1;
+				destroy();
+				ctx.shake(100, 10);
+				ctx.loop(0.35, () => {
+					volume -= 0.1;
+					microAct.channel.playSound("bomb-explosion", { volume: volume, speed: 0.85 });
+				}, 10);
+			});
+
+			hasExploded = true;
+		}
 	}
 
 	const numberText = bomb.add([
@@ -143,6 +185,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 
 	function tick() {
 		if (!bombSpr.exists()) return;
+
 		if (beatsLeft > 0) {
 			beatsLeft--;
 			const tweenMult = 2 - beatsLeft + 1; // goes from 1 to 3;
@@ -278,6 +321,7 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector,
 		else {
 			if (microDirector.timeLeft / duration <= 0.5 && bomb == null && microDirector.lastGameResult == undefined) {
 				timeAtBombAppear = microDirector.timeLeft;
+				// bomb handles ticking behaviour there
 				bomb = addBomb(microAct, microDirector.timeLeft);
 				bomb.bombSpr.sprite = microDirector.currentBombSprite;
 				bomb.root.pos = microAct.ctx.vec2(0, 70);
@@ -289,17 +333,6 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector,
 					(p) => bomb.root.pos = p,
 					ctx.easings.easeOutQuint,
 				);
-
-				const fourthsOfRemaining = timeAtBombAppear;
-				function tickBomb() {
-					bomb.tick();
-					tick--;
-				}
-				if (microDirector.timeLeft < fourthsOfRemaining * 4 && tick == 4) tickBomb();
-				else if (microDirector.timeLeft < fourthsOfRemaining * 3 && tick == 3) tickBomb();
-				else if (microDirector.timeLeft < fourthsOfRemaining * 2 && tick == 2) tickBomb();
-				else if (microDirector.timeLeft < fourthsOfRemaining * 1 && tick == 1) tickBomb();
-				else if (microDirector.timeLeft < 0) bomb.explode();
 			}
 		}
 	});

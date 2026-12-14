@@ -22,15 +22,14 @@ export default createMicrogame({
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadMusic("music", "sounds/music.mp3"),
+			ctx.loadSprite("plaque", "sprites/plaque.png"),
 			// ctx.loadSprite("player", "sprites/player.png"),
 			// ctx.loadSound("explosion", "sounds/explosion.png"),
 		]);
 	},
 	start(ctx) {
+		ctx.add([ctx.sprite("plaque")]);
 		// ctx.playMusic("music", { loop: true, speed: ctx.rand(0.9, 1.1) });
-
-		let games = [shooterTopdown, shooterPlatformer];
-		if ((ctx.getRoundData()?.timesPlayed ?? { timesPlayed: 0 }) > 0) games.push(shooter3D);
 
 		const bar = ctx.add([
 			ctx.rect((ctx.timeLeft() / 15) * ctx.width(), 300),
@@ -41,6 +40,9 @@ export default createMicrogame({
 				},
 			},
 		]);
+
+		let games = [shooterTopdown, shooterPlatformer];
+		if ((ctx.getRoundData()?.timesPlayed ?? { timesPlayed: 0 }) > 0) games.push(shooter3D);
 
 		// start the game muehehehe
 		ctx.choose(games)(ctx);
