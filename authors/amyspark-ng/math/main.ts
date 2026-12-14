@@ -1,7 +1,7 @@
 import { Frame, Vec2 } from "kaplay";
-import createMicrogame from "../../../src/core/functions/createMicrogame";
-import { EQUAL_TEMPLATE, NUMBERS_TEMPLATES, OPERATORS_TEMPLATES } from "./templates";
 import { Point, QDollarRecognizer } from "qdollar-super-quick-recognizer";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
+import { EQUAL_TEMPLATE, NUMBERS_TEMPLATES, OPERATORS_TEMPLATES } from "./templates.ts";
 
 export default createMicrogame({
 	authorId: "amyspark-ng",

@@ -1,7 +1,7 @@
 import { Frame, Vec2 } from "kaplay";
-import createMicrogame from "../../../src/core/functions/createMicrogame";
-import { RANDOM_DOODLES } from "./template";
 import { Point } from "qdollar-super-quick-recognizer";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
+import { RANDOM_DOODLES } from "./template.ts";
 
 export default createMicrogame({
 	authorId: "amyspark-ng",

@@ -1,6 +1,6 @@
 import { GameObj, Vec2 } from "kaplay";
-import createMicrogame from "../../../src/core/functions/createMicrogame";
 import { SpriteCrewAssetAndOutlined } from "@kaplayjs/crew";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 export default createMicrogame({
 	authorId: "amyspark-ng",

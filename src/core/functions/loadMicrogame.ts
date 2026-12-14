@@ -1,7 +1,7 @@
-import { KAPLAYCtx } from "kaplay";
 import Microgame from "../types/microgame.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import createLoadContext from "./createLoad.ts";
+import { getLoadingRoot } from "../../utils.ts";
 
 /**
  * Loads the assets for a Microgame, icon gets loaded sepparately
@@ -10,7 +10,7 @@ import createLoadContext from "./createLoad.ts";
  */
 export async function loadMicrogame(k: PKAPLAYCtx, microgame: Microgame) {
 	const key = `${microgame.authorId}:${microgame.id}`;
-	k.loadRoot("./" + microgame.urlPrefix);
+	k.loadRoot(import.meta.env.MODULE == "TESTER" ? "./" : "../microgames/");
 	try {
 		await microgame.load(createLoadContext(k, microgame));
 	}
@@ -18,9 +18,9 @@ export async function loadMicrogame(k: PKAPLAYCtx, microgame: Microgame) {
 		throw new Error(`KAPLAYWARE: Failed to load assets for ${key}`, { cause: e });
 	}
 	finally {
-		k.loadRoot("./"); // always restore, even on failure
+		k.loadRoot(import.meta.env.MODULE == "TESTER" ? "./" : "../microgames/"); // always restore, even on failure
 	}
-	console.log(`KAPLAYWARE: Loaded assets for ${key}`);
+	// console.log(`KAPLAYWARE: Loaded assets for ${key}`);
 }
 
 /**
@@ -30,15 +30,12 @@ export async function loadMicrogame(k: PKAPLAYCtx, microgame: Microgame) {
  */
 export async function loadMicrogameIcon(k: PKAPLAYCtx, microgame: Microgame) {
 	const key = `${microgame.authorId}:${microgame.id}`;
-	k.loadRoot("./" + microgame.urlPrefix);
+	k.loadRoot(getLoadingRoot(microgame));
 	try {
 		await microgame.loadIcon(createLoadContext(k, microgame));
 	}
 	catch (e) {
 		throw new Error(`KAPLAYWARE: Failed to load icon for ${key}`, { cause: e });
-	}
-	finally {
-		k.loadRoot("./"); // always restore, even on failure
 	}
 
 	console.log(`KAPLAYWARE: Loaded icon for ${key}`);

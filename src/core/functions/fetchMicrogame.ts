@@ -4,14 +4,13 @@ type MicrogameLoaders = Record<string, () => Promise<{ default: Microgame; }>>;
 
 /**
  * Gets all the loader things for fetching the microgames
- * @param type Gets the path depending on if you're running from submodule or game
  * @returns The loaders
  */
-export function createMicrogameLoader(type: "submodule" | "game"): MicrogameLoaders {
+export function createMicrogameLoader(): MicrogameLoaders {
 	// Invalid glob import syntax: Could only use literals
 	// the path is relative to the file it's done in
-	if (type == "submodule") return import.meta.glob<{ default: Microgame; }>("../../../authors/*/*/main.{js,ts}");
-	else return null; // TODO: when game is being done do this
+	if (import.meta.env.MODULE == "TESTER") return import.meta.glob<{ default: Microgame; }>("../../../authors/*/*/main.{js,ts}");
+	else return import.meta.glob<{ default: Microgame; }>("../../../../microgames/authors/*/*/main.{js,ts}");
 }
 
 /**

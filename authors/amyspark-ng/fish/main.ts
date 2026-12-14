@@ -1,5 +1,5 @@
 import { TweenController, Vec2 } from "kaplay";
-import createMicrogame from "../../../src/core/functions/createMicrogame";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 export default createMicrogame({
 	displayName: "FISH!",

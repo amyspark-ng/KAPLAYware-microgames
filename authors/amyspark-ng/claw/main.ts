@@ -1,6 +1,6 @@
 import { AreaComp, BodyComp, PosComp, RotateComp, ScaleComp, SpriteComp } from "kaplay";
-import createMicrogame from "../../../src/core/functions/createMicrogame";
 import { SpriteCrewAssetAndOutlined } from "@kaplayjs/crew";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 const crewNames = ["bean", "bag", "mark", "ghosty", "btfly", "bobo", "egg", "karat", "beantle", "heart", "meat", "moon", "skuller", "marroc", "kat"];
 

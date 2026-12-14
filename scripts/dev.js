@@ -10,5 +10,6 @@ spawn("vite", [], {
 		AUTHOR,
 		ID,
 		SPEED,
+		MODULE: "TESTER",
 	},
 });

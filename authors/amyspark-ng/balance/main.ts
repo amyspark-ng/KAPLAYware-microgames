@@ -1,10 +1,9 @@
-import createMicrogame from "../../../src/core/functions/createMicrogame";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 export default createMicrogame({
 	authorId: "amyspark-ng",
 	credits: "Music & Art: DevkyRD",
 	gachaProbability: 30,
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	description: "Balance the little guy crossing the tightrope with the left and right keys so he doesn't fall of to the void",
 	id: "balance",
 	bgColor: [141, 183, 255],
@@ -12,6 +11,7 @@ export default createMicrogame({
 	duration: 8,
 	input: "arrowkeys",
 	urlPrefix: "authors/amyspark-ng/balance/",
+	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("bg-s", "sprites/bg-s.png"),

@@ -1,4 +1,3 @@
-import LoadContext from "../types/LoadContext.ts";
 import Microgame from "../types/microgame.ts";
 
 /**

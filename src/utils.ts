@@ -1,15 +1,6 @@
 import Microgame from "./core/types/microgame.ts";
 
 /**
- * Gets the unique key to find a microgame.
- * @param game The Microgame.
- * @returns The key as a "string".
- */
-export function getGameKey(game: Microgame): string {
-	return `${game.authorId}:${game.id}`;
-}
-
-/**
  * Returns a copy of the object where it'll only have the keys you pass as param
  * @param obj The object
  * @param keys The keys you want to maintain in the object
@@ -70,4 +61,20 @@ export function scrollIndex(index: number, change: number, totalAmount: number) 
 	}
 
 	return index;
+}
+
+/**
+ * Gets the unique key to find a microgame.
+ * @param game The Microgame.
+ * @returns The key as a "string".
+ */
+export function getGameKey(game: Microgame): string {
+	return `${game.authorId}:${game.id}`;
+}
+
+/**
+ * Gets the base url for loading an asset in a microgame, takes into account wheter you're running it from the module "TESTER" or "GAME"
+ */
+export function getLoadingRoot(microgame: Microgame) {
+	return import.meta.env.MODULE == "TESTER" ? `./${microgame.urlPrefix}` : `../microgames/${microgame.urlPrefix}`;
 }

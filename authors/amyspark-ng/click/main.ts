@@ -1,6 +1,6 @@
 import { Vec2 } from "kaplay";
-import createMicrogame from "../../../src/core/functions/createMicrogame";
-import MicrogameContext from "../../../src/core/types/MicrogameContext";
+import MicrogameContext from "../../../src/core/types/MicrogameContext.ts";
+import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 function getHexagonShape(ctx: MicrogameContext) {
 	// some cool math

@@ -64,15 +64,15 @@ const ID = import.meta.env.ID == "null" ? "collect" : import.meta.env.ID;
 // fetch the info for every microgame (runs main.ts, NOT load()), then load only the selected one
 await k.load((async () => {
 	try {
-		GLOBAL_STATE.authors = await fetchAuthors(createAuthorsLoader("submodule"));
+		GLOBAL_STATE.authors = await fetchAuthors(createAuthorsLoader());
 
-		const loaders = createMicrogameLoader("submodule");
+		const loaders = createMicrogameLoader();
 
 		const results = await Promise.allSettled(
 			Object.keys(loaders).map((path) => fetchMicrogame(path, loaders)),
 		);
 
-		const found: Microgame[] = [];
+		const foundMicrogames: Microgame[] = [];
 		for (const result of results) {
 			if (result.status == "rejected") {
 				console.error("KAPLAYWARE: failed to import a game", result.reason);
@@ -80,27 +80,27 @@ await k.load((async () => {
 			}
 			const microgame = result.value;
 			await loadMicrogameIcon(k, microgame);
-			found.push(microgame);
+			foundMicrogames.push(microgame);
 		}
 
 		// stable order, independent of which import finished first
-		found.sort((a, b) => getGameKey(a).localeCompare(getGameKey(b)));
+		foundMicrogames.sort((a, b) => getGameKey(a).localeCompare(getGameKey(b)));
 
 		// duplicate check, since keys come from the files and not from the folders
 		const seen = new Set<string>();
-		for (const game of found) {
+		for (const game of foundMicrogames) {
 			const key = getGameKey(game);
 			if (seen.has(key)) throw new Error(`KAPLAYWARE: duplicate game key "${key}"`);
 			seen.add(key);
 		}
 
-		GLOBAL_STATE.microgames.push(...found);
+		GLOBAL_STATE.microgames.push(...foundMicrogames);
 
 		// load assets only for the game being tested right now
-		const selected = found.find(g => g.authorId == AUTHOR && g.id == ID);
+		const selected = foundMicrogames.find(g => g.authorId == AUTHOR && g.id == ID);
 		if (!selected) {
 			throw new Error(
-				`KAPLAYWARE: Did not find ${AUTHOR}:${ID}. Available: ${found.map(getGameKey).join(", ")}`,
+				`KAPLAYWARE: Did not find ${AUTHOR}:${ID}. Available: ${foundMicrogames.map(getGameKey).join(", ")}`,
 			);
 		}
 
