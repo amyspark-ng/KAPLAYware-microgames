@@ -140,7 +140,7 @@ export default createMicrogame({
 					]);
 
 					ctx.tween(leftstory.pos.x, 0, 0.45 / ctx.speed, (p) => leftstory.pos.x = p, ctx.easings.easeOutQuint).onEnd(() => {
-						ctx.wait(0.40, () => {
+						ctx.wait(0.40 / ctx.speed, () => {
 							const rightstory = ctx.add([
 								ctx.sprite("rightstory"),
 								ctx.pos(ctx.width(), ctx.center().y),
@@ -148,7 +148,7 @@ export default createMicrogame({
 							]);
 
 							ctx.tween(rightstory.pos.x, ctx.width() - rightstory.width, 0.45 / ctx.speed, (p) => rightstory.pos.x = p, ctx.easings.easeOutQuint).onEnd(() => {
-								ctx.wait(0.35, () => {
+								ctx.wait(0.35 / ctx.speed, () => {
 									const finalstory = ctx.add([
 										ctx.sprite("finalstory"),
 										ctx.pos(ctx.center()),
@@ -187,9 +187,18 @@ export default createMicrogame({
 											ctx.finishGame();
 										});
 									}
-									if (index == 4) ctx.playSound("bad").onEnd(() => finishGame());
+									if (index == 4) {
+										ctx.playSound("bad", { speed: ctx.speed });
+										ctx.wait(3 / ctx.speed, () => {
+											finishGame();
+										});
+									}
 									else {
-										ctx.playSound("good").onEnd(() => finishGame());
+										ctx.playSound("good", { speed: ctx.speed });
+										ctx.wait(1.5 / ctx.speed, () => {
+											finishGame();
+										});
+
 										for (let i = 0; i < ctx.rand(4, 7); i++) {
 											ctx.wait(ctx.rand(0.1, 0.5), () => {
 												const sparkle = ctx.add([
