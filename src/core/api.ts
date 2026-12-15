@@ -145,6 +145,7 @@ export const gameAPIs = [
 	"isButtonPressed",
 	"isButtonDown",
 	"isButtonReleased",
+	"onCharPress",
 
 	// timer
 	"tween",

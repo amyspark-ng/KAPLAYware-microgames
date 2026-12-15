@@ -41,7 +41,7 @@ export default createMicrogame({
 					"height": 96,
 				},
 			}),
-			ctx.loadSprite("sparkle", "sprites/sparkle.png", {
+			ctx.loadSharedSprite("sparkle", "sparkle.png", {
 				sliceX: 4,
 				sliceY: 1,
 				anims: {

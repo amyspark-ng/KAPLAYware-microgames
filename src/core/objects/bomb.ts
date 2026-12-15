@@ -287,7 +287,7 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector,
 	microAct.ctx.add([]).onUpdate(() => {
 		if (microDirector.finished) return;
 
-		if (!duration) {
+		if (duration < 60) {
 			// 140 IT'S THE HARDCODED BPM
 			const beatInterval = 60 / (140 * microDirector.speed);
 			const beatsLeft = microDirector.timeLeft / (60 / (140 * microDirector.speed));
