@@ -1,6 +1,6 @@
 import { SoundData } from "kaplay";
-import { getGameKey, mergeWithRef, omitKeysInObj, pickKeysInObj } from "../../utils.ts";
-import { gameAPIs, uselessObjAPIs } from "../api.ts";
+import { getGameKey, mergeWithRef, pickKeysInObj } from "../../utils.ts";
+import { gameAPIs } from "../api.ts";
 import Microgame from "../types/microgame.ts";
 import { MicrogameContext } from "../types/MicrogameContext.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
@@ -13,11 +13,11 @@ import { MicroScene } from "./MicroScene.ts";
  * @param k
  * @param microScene
  * @param microAct
- * @param game
+ * @param game Can be undefined, undefined when using the context for transitions
  * @returns
  */
-export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScene: MicroScene, microAct: MicroAct, microDirector: MicroDirector): MicrogameContext {
-	const gameKey = getGameKey(game);
+export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, microAct: MicroAct, microDirector: MicroDirector, game?: Microgame): MicrogameContext {
+	const gameKey = game ? getGameKey(game) : undefined;
 	return {
 		...pickKeysInObj(k, [...gameAPIs]),
 		// modified functions
@@ -113,7 +113,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 		wait: microAct.root.wait,
 
 		// If spr starts with "@" the ID rule will be ignored
-		sprite: (spr, opt) => {
+		sprite: !game ? k.sprite : (spr, opt) => {
 			// don't modify spr, keep its value, only change on set
 			const initialSpr = spr;
 
@@ -139,28 +139,37 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			});
 		},
 
-		getSprite: (name) => k.getSprite(name.startsWith("@") ? name.slice(1) : `${getGameKey(game)}-${name}`),
+		getSprite: !game ? k.getSprite : (name) => k.getSprite(name.startsWith("@") ? name.slice(1) : `${gameKey}-${name}`),
 
-		drawSprite: (opt) => {
+		drawSprite: !game ? k.drawSprite : (opt) => {
 			return k.drawSprite({
 				...opt,
-				sprite: typeof opt.sprite == "string" ? !opt.sprite.startsWith("@") ? `${getGameKey(game)}-${opt.sprite}` : opt.sprite : opt.sprite,
+				sprite: typeof opt.sprite == "string" ? !opt.sprite.startsWith("@") ? `${gameKey}-${opt.sprite}` : opt.sprite : opt.sprite,
 			});
 		},
 
-		playSound: (src, options) => {
-			// if typeof src is string and it doesn't start with "@" then prefix the gamekey
-			src = typeof src == "string" ? (src.startsWith("@") ? src : `${getGameKey(game)}-${src}`) : src as string | SoundData;
-			const sound = microAct.channel.playSound(src, options);
-			return sound;
-		},
+		playSound: !game
+			? (src, options) => {
+				// @ts-ignore
+				return microAct.channel.playSound(src, options);
+			}
+			: (src, options) => {
+				// if typeof src is string and it doesn't start with "@" then prefix the gamekey
+				src = typeof src == "string" ? (src.startsWith("@") ? src : `${gameKey}-${src}`) : src as string | SoundData;
+				const sound = microAct.channel.playSound(src, options);
+				return sound;
+			},
 
-		playMusic: (src, options) => {
-			// if typeof src is string and it doesn't start with "@" then prefix the gamekey
-			src = typeof src == "string" ? (src.startsWith("@") ? src : `${getGameKey(game)}-${src}`) : src;
-			const music = microAct.channel.playMusic(src, options);
-			return music;
-		},
+		playMusic: !game
+			? (src, options) => {
+				return microAct.channel.playMusic(src, options);
+			}
+			: (src, options) => {
+				// if typeof src is string and it doesn't start with "@" then prefix the gamekey
+				src = typeof src == "string" ? (src.startsWith("@") ? src : `${gameKey}-${src}`) : src;
+				const music = microAct.channel.playMusic(src, options);
+				return music;
+			},
 
 		setData(key, data) {
 			return k.setData(`${gameKey}-${key}`, data);
@@ -177,13 +186,18 @@ export function createMicrogameContext(k: PKAPLAYCtx, game: Microgame, microScen
 			return microDirector.speed;
 		},
 
+		get lives() {
+			return microDirector.lives;
+		},
+
+		get score() {
+			return microDirector.score;
+		},
+
 		timeLeft() {
 			return microDirector.timeLeft;
 		},
 
-		get lives() {
-			return microDirector.lives;
-		},
 		setResult(result) {
 			microDirector.lastGameResult = result;
 		},

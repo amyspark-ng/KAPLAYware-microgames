@@ -13,6 +13,10 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 */
 	readonly lives: number;
 	/**
+	 * How many score the player has.
+	 */
+	readonly score: number;
+	/**
 	 * The time-left for the game to be over. Has to be a function so it's always sending the right reference.
 	 */
 	timeLeft(): number;
@@ -105,5 +109,8 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 */
 	onTimeout: MicroDirector["onTimeout"];
 };
+
+// TODO: maybe add an option to get the game's properties as readonly
+// this way, prepTrans doesn't have to be so weird, just get the game from ctx.getGameProps()
 
 export default MicrogameContext;

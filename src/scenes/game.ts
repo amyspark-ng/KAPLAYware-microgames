@@ -33,10 +33,10 @@ k.scene("game", () => {
 		lastGameResult = undefined;
 
 		// setup the game
-		microDirector.reset();
+		microDirector.resetFromLast();
 		microAct.reset();
 		microDirector.timeLeft = microgame.duration / microDirector.speed;
-		microAct.ctx = createMicrogameContext(k, microgame, microScene, microAct, microDirector);
+		microAct.ctx = createMicrogameContext(k, microScene, microAct, microDirector, microgame);
 		if (typeof microgame.bgColor == "string") microAct.root.color = k.Color.fromHex(microgame.bgColor as string);
 		else if (typeof Array.isArray(microgame.bgColor)) microAct.root.color = k.Color.fromArray(microgame.bgColor as [number, number, number]);
 		else if (typeof microgame.bgColor == "function") microAct.root.color = microgame.bgColor(microAct.ctx);

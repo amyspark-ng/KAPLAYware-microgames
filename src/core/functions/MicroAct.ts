@@ -41,6 +41,10 @@ export interface MicroAct {
 	 */
 	reset(): void;
 	/**
+	 * Destroys the whole act.
+	 */
+	destroy(): void;
+	/**
 	 * The {@link MicrogameContext `MicrogameContext`}
 	 */
 	ctx: MicrogameContext;
@@ -65,7 +69,8 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 		root: createRoot(),
 		time: 0,
 		mousePos: k.mousePos(),
-		channel: k.createChannel("microActChannel"),
+		channel: k.createChannel(Math.random().toString(36)),
+		ctx: null as unknown as any,
 		get paused() {
 			return paused;
 		},
@@ -92,7 +97,11 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 			// so the newly created things stay paused
 			act.paused = paused;
 		},
-		ctx: null as unknown as any,
+		destroy() {
+			// also deletes the root of the microAct
+			act.microScene.root.destroy();
+			act.channel.destroy();
+		},
 	};
 
 	return act;

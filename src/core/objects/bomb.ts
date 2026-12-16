@@ -1,6 +1,6 @@
 import { Conductor, createConductor } from "./conductor.ts";
 import { MicroAct } from "../functions/MicroAct.ts";
-import { GameObj, KEventController, PosComp, SpriteComp } from "kaplay";
+import { GameObj, KEventController, PosComp, SoundPlay, SpriteComp } from "kaplay";
 import { MicroDirector } from "../functions/MicroDirector.ts";
 
 /** Little game object that explodes :D */
@@ -33,6 +33,7 @@ export type Bomb = {
 export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 	const ctx = microAct.ctx;
 	let isLit = false;
+	const longBomb = duration > 60;
 
 	const BOMB_POS = ctx.vec2(40, ctx.height() - 40);
 	let beatsLeft = 3;
@@ -87,10 +88,10 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 		ctx.z(999),
 	]);
 
-	let longSizzling = microAct.channel.playSound("bomb-long-sizzling", { volume: 0 });
+	let longSizzling = longBomb ? microAct.channel.playSound("bomb-long-sizzling", { volume: 0 }) : undefined as SoundPlay;
 	let movingFuse = false;
 	bomb.onUpdate(() => {
-		if (!duration) {
+		if (!longBomb) {
 			if (beatsLeft < -1) return;
 
 			const width = microAct.ctx.lerp(cord.width, ((microAct.ctx.width() / 2) / 3) * beatsLeft, 0.75);
@@ -138,7 +139,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 	function explode() {
 		if (hasExploded) return;
 
-		if (!duration) {
+		if (!longBomb) {
 			bomb.trigger("explode");
 			destroy();
 			microAct.ctx.addKaboom(bombSpr.pos, { speed: 1, comps: [microAct.ctx.z(1000)] });
@@ -281,8 +282,6 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector, duration?: number) {
 	let bomb: Bomb = null;
 	let hasSetResult = false;
-	let timeAtBombAppear = undefined as number;
-	let tick = 4;
 
 	microAct.ctx.add([]).onUpdate(() => {
 		if (microDirector.finished) return;
@@ -294,7 +293,6 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector,
 
 			// if by the time the bomb is supposed to be added there's already a result don't add, it will end anyways
 			if (beatsLeft <= 4 && bomb == null && microDirector.lastGameResult == undefined) {
-				timeAtBombAppear = microDirector.timeLeft;
 				bomb = addBomb(microAct);
 				bomb.bombSpr.sprite = microDirector.currentBombSprite;
 				bomb.root.pos = microAct.ctx.vec2(0, 70);
@@ -320,7 +318,6 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector,
 		}
 		else {
 			if (microDirector.timeLeft / duration <= 0.5 && bomb == null && microDirector.lastGameResult == undefined) {
-				timeAtBombAppear = microDirector.timeLeft;
 				// bomb handles ticking behaviour there
 				bomb = addBomb(microAct, microDirector.timeLeft);
 				bomb.bombSpr.sprite = microDirector.currentBombSprite;
