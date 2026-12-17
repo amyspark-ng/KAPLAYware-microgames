@@ -300,6 +300,8 @@ export default createMicrogame({
 			return box;
 		}
 
+		// TODO: change the cursor when when grabbing things
+
 		function scrollConveyor() {
 			ctx.playSound("conveyor", { detune: ctx.rand(-50, 50) });
 			conveyor.vroom = true;

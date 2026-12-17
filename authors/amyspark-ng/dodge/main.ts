@@ -257,6 +257,7 @@ export default createMicrogame({
 			});
 		}
 
+		// TODO: the thing follows the player too closely
 		function stomp(limb: typeof enemy) {
 			const highLimb = limb.pos.y;
 

@@ -112,6 +112,7 @@ export default createMicrogame({
 				guyTopAngle += 1;
 			}
 
+			// TODO: use ctx.dt() so it works on every frame rate
 			guyTopAngle += ctx.rand(0.25, 1) * direction;
 
 			if (guytop.angle >= 35 && guytop.frame == 0) {

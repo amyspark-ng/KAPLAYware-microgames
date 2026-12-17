@@ -185,7 +185,7 @@ export default createMicrogame({
 
 					for (let i = 0; i < 2; i++) {
 						ctx.wait(0.5 / ctx.speed * i + 0.1, () => {
-							// ctx.playSound("crunch", { detune: ctx.rand(-50, 50) });
+							ctx.playSound("crunch", { detune: ctx.rand(-50, 50) });
 							basket.frame -= 1;
 							ctx.tween(ctx.vec2(1), ctx.vec2(1.5), 0.25 / ctx.speed, (p) => bean.scale = p, ctx.easings.easeOutQuint);
 						});

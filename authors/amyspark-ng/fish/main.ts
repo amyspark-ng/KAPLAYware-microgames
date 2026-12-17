@@ -546,6 +546,7 @@ export default createMicrogame({
 				});
 			}
 
+			// TODO: make the fish just grab on the hook by hovering them
 			bomb.onButtonPress("click", () => {
 				if (!bomb.isHovering()) return;
 				explode();

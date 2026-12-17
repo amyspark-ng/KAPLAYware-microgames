@@ -64,11 +64,13 @@ export default createMicrogame({
 
 		const allColors = [
 			ctx.Color.fromHex("#cc425e"),
-			ctx.Color.fromHex("#6bc96c"),
-			ctx.Color.fromHex("#8db7ff"),
 			ctx.Color.fromHex("#ffb879"),
 			ctx.Color.fromHex("#fcef8d"),
+			ctx.Color.fromHex("#6bc96c"),
+			ctx.Color.fromHex("#5ba675"),
+			ctx.Color.fromHex("#8db7ff"),
 			ctx.Color.fromHex("#ee8fcb"),
+			ctx.Color.fromHex("#834dc4"),
 		];
 
 		const COLOR_AMOUNT = timesPlayed > 2 ? 4 : 3;
@@ -89,7 +91,7 @@ export default createMicrogame({
 				ctx.sprite("socket"),
 				ctx.color(color),
 				ctx.pos(0, 0),
-				ctx.area({ cursor: "none", scale: ctx.vec2(0.75, 1.25), isSensor: true }),
+				ctx.area({ scale: ctx.vec2(0.75, 1.25), isSensor: true }),
 				ctx.anchor("top"),
 				ctx.z(3),
 				"socket",
@@ -131,6 +133,20 @@ export default createMicrogame({
 					},
 				},
 			]) as PlugObj;
+
+			// kaplay issue
+			plugObj.onHover(() => {
+				ctx.setCursor("pointer");
+			});
+
+			plugObj.onClick(() => {
+				ctx.setCursor("down");
+				ctx.onButtonRelease("click", () => ctx.setCursor("pointer"));
+			});
+
+			plugObj.onHoverEnd(() => {
+				ctx.setCursor("cursor");
+			});
 
 			plugObj.pos.y = ctx.height() - plugObj.height;
 			socketObj.expectedPlug = plugObj;
@@ -210,11 +226,9 @@ export default createMicrogame({
 				if (socketObj.plug == plugObj) {
 					// this causes win flag condition
 					if (!socketObj.is("right")) socketObj.tag("right");
-					plugObj.area.cursor = "none";
 				}
 				else {
 					if (socketObj.is("right")) socketObj.untag("right");
-					plugObj.area.cursor = "pointer";
 				}
 			});
 
@@ -243,10 +257,10 @@ export default createMicrogame({
 			socketX += socketGap + socket.width;
 		});
 
-		ctx.get("plug").sort(() => Math.random() - 0.5); // shuffles them
-		const sourceGap = (ctx.width() - plugWidth * ctx.get("plug").length) / (ctx.get("plug").length);
+		const plugArr = ctx.get("plug").sort(() => Math.random() - 0.5); // shuffled arr, then they get moved according to their order in array
+		const sourceGap = (ctx.width() - plugWidth * plugArr.length) / (plugArr.length);
 		let sourceX = sourceGap;
-		ctx.get("plug").forEach((plug) => {
+		plugArr.forEach((plug) => {
 			plug.originX = sourceX;
 			plug.pos.x = sourceX;
 			sourceX += sourceGap + plug.width;

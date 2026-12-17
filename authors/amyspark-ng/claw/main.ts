@@ -68,6 +68,8 @@ export default createMicrogame({
 			},
 		]);
 
+		// TODO: add a little thinking bubble to show the sprite
+
 		const claw = ctx.add([
 			ctx.sprite("claw", { frame: 0 }),
 			ctx.pos(ctx.center().x, ctx.center().y - 80),

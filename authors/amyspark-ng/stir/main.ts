@@ -113,12 +113,14 @@ export default createMicrogame({
 			ctx.sprite("mix"),
 			ctx.anchor("center"),
 			ctx.opacity(1),
+			ctx.rotate(),
 		]);
 
 		const batter = bowl.add([
 			ctx.sprite("batter"),
 			ctx.anchor("center"),
 			ctx.opacity(0),
+			ctx.rotate(),
 		]);
 
 		const whisk = ctx.add([
@@ -222,9 +224,11 @@ export default createMicrogame({
 			});
 		}
 
+		let prevAngle = 0;
 		let accumulatedAngle = 0;
-		let lastAngle = 0;
-		const mixingAmount = ctx.getRoundData() > 2 ? 210 : 180;
+		// TODO: the things changed so fix the speed, it sounds too fast now
+
+		const mixingAmount = ctx.getRoundData() > 2 ? 115 : 65;
 		let whiskSound = ctx.playSound("whisk", { paused: true, loop: true });
 		ctx.add([]).onUpdate(() => {
 			const speed = ctx.map(ctx.mouseDeltaPos().len(), 1, 4, 0.6, 1.5);
@@ -241,15 +245,23 @@ export default createMicrogame({
 			whisk.pos = ctx.mousePos();
 
 			if (!bowl.isHovering()) return;
+
 			// will only run if bowl is hovering
-			const angle = Math.atan2(ctx.mousePos().y - ctx.center().y, ctx.mousePos().x - ctx.center().x);
-			const diff = angle - lastAngle;
-			lastAngle = angle;
-			accumulatedAngle = ctx.clamp(accumulatedAngle + Math.abs(diff), 0, mixingAmount);
+			const mousePos = ctx.mousePos();
+			const currentAngle = Math.atan2(mousePos.y - ctx.center().y, mousePos.x - ctx.center().y);
+			let delta = currentAngle - prevAngle;
+
+			while (delta > Math.PI) delta -= Math.PI * 2;
+			while (delta < -Math.PI) delta += Math.PI * 2;
+			prevAngle = currentAngle;
+			accumulatedAngle += Math.abs(delta);
+			const coolDelta = delta / (Math.PI * 2) * 200;
 
 			const progress = accumulatedAngle / mixingAmount;
 			batter.opacity = progress;
 			mix.opacity = 1 - progress;
+			batter.angle = ctx.lerp(batter.angle, batter.angle + coolDelta, 0.1);
+			mix.angle = ctx.lerp(mix.angle, mix.angle + coolDelta, 0.1);
 
 			if (accumulatedAngle >= mixingAmount) {
 				ctx.setResult("win");

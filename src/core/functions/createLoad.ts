@@ -5,6 +5,13 @@ import Microgame from "../types/microgame.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import { getGameKey, getLoadingRoot } from "../../utils.ts";
 
+export function getSharedRoot(kind: "sprites" | "sounds" | "music") {
+	if (import.meta.env.VITE_MODULE === "TESTER") return `./shared/${kind}/`;
+	return import.meta.env.DEV
+		? `../microgames/public/shared/${kind}/`
+		: `./microgames/public/shared/${kind}/`;
+}
+
 /** Creates the context exclusive for loading the assets of a microgame */
 export function createLoadContext(k: PKAPLAYCtx, microgame: Microgame): LoadContext {
 	const loadCtx = {} as LoadContext;
@@ -27,22 +34,25 @@ export function createLoadContext(k: PKAPLAYCtx, microgame: Microgame): LoadCont
 	for (const loader of [...loadAPIs, "loadSharedSprite", "loadSharedSound", "loadSharedMusic"]) {
 		if (loader === "loadSharedSprite") {
 			loadCtx.loadSharedSprite = (name, url, opt) => {
-				k.loadRoot(import.meta.env.MODULE == "TESTER" ? "./shared/sprites/" : "../microgames/public/shared/sprites/");
+				k.loadRoot(getSharedRoot("sprites"));
 				const result = k.loadSprite(`${getGameKey(microgame)}-${name}`, `${url}`, opt);
+				k.loadRoot(getLoadingRoot(microgame));
 				return result;
 			};
 		}
 		else if (loader === "loadSharedSound") {
 			loadCtx.loadSharedSound = (name, url) => {
-				k.loadRoot(import.meta.env.MODULE == "TESTER" ? "./shared/sounds/" : "../microgames/public/shared/sounds/");
+				k.loadRoot(getSharedRoot("sounds"));
 				const result = k.loadSound(`${getGameKey(microgame)}-${name}`, `${url}`);
+				k.loadRoot(getLoadingRoot(microgame));
 				return result;
 			};
 		}
 		else if (loader === "loadSharedMusic") {
 			loadCtx.loadSharedMusic = (name, url) => {
-				k.loadRoot(import.meta.env.MODULE == "TESTER" ? "./shared/music/" : "../microgames/public/shared/music/");
-				const result = k.loadMusic(`${getGameKey(microgame)}-${name}`, `shared/music/${url}`);
+				k.loadRoot(getSharedRoot("music"));
+				const result = k.loadMusic(`${getGameKey(microgame)}-${name}`, `${url}`);
+				k.loadRoot(getLoadingRoot(microgame));
 				return result as unknown as string;
 			};
 		}
