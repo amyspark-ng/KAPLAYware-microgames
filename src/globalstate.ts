@@ -17,6 +17,18 @@ export const GLOBAL_STATE = {
 	 * Information about the authors
 	 */
 	authors: {} as Record<string, Author>,
+	/**
+	 * Current author
+	 */
+	AUTHOR: import.meta.env.AUTHOR == "null" ? "amyspark-ng" : import.meta.env.AUTHOR,
+	/**
+	 * Current ID
+	 */
+	ID: import.meta.env.ID == "null" ? "collect" : import.meta.env.ID,
+	/**
+	 * Current speed
+	 */
+	SPEED: import.meta.env.SPEED ?? 1,
 };
 
 export default GLOBAL_STATE;

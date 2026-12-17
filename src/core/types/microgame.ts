@@ -86,7 +86,7 @@ export default interface Microgame {
 	 */
 	bgColor: [number, number, number] | string | ((ctx: ColorContext) => Color);
 	/**
-	 * Wheter your game is a **BOSS** microgame.
+	 * Whether your game is a **BOSS** microgame.
 	 *
 	 * This means it will have endless duration and certain other mechanics.
 	 * @default false
@@ -104,7 +104,7 @@ export default interface Microgame {
 	 */
 	input: "arrowkeys" | "space" | "arrowkeys + space" | "mouse" | "all" | "keyboard";
 	/**
-	 * Wheter the default cursor of the game should be hidden while this game is running.
+	 * Whether the default cursor of the game should be hidden while this game is running.
 	 * @default true
 	 */
 	hideCursor?: boolean;

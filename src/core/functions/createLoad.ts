@@ -3,14 +3,8 @@ import { loadAPIs } from "../api.ts";
 import LoadContext from "../types/LoadContext.ts";
 import Microgame from "../types/microgame.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
-import { getGameKey, getLoadingRoot } from "../../utils.ts";
-
-export function getSharedRoot(kind: "sprites" | "sounds" | "music") {
-	if (import.meta.env.VITE_MODULE === "TESTER") return `./shared/${kind}/`;
-	return import.meta.env.DEV
-		? `../microgames/public/shared/${kind}/`
-		: `./microgames/public/shared/${kind}/`;
-}
+import { getLoadingRoot, getSharedRoot } from "../../paths.ts";
+import { getGameKey } from "../../utils.ts";
 
 /** Creates the context exclusive for loading the assets of a microgame */
 export function createLoadContext(k: PKAPLAYCtx, microgame: Microgame): LoadContext {

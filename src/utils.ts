@@ -71,11 +71,3 @@ export function scrollIndex(index: number, change: number, totalAmount: number) 
 export function getGameKey(game: Microgame): string {
 	return `${game.authorId}:${game.id}`;
 }
-
-/**
- * Gets the base url for loading an asset in a microgame, takes into account wheter you're running it from the module "TESTER" or "GAME"
- */
-export function getLoadingRoot(microgame: Microgame) {
-	const base = import.meta.env.DEV ? "../microgames/" : "./microgames/";
-	return base + microgame.urlPrefix;
-}

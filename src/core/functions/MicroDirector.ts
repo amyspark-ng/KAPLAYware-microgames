@@ -14,7 +14,7 @@ export interface MicroDirector {
 	finishKEvent: KEvent<["win" | "lose"]>;
 	/** The result of the last game */
 	lastGameResult: "win" | "lose";
-	/** Wheter the game has finished, TODO: check what is this flag for */
+	/** Whether the game has finished, TODO: check what is this flag for */
 	finished: boolean;
 	/** How many times have the hearts turned, doesn't get reduced when you lose unlike progress */
 	heartTurns: number;

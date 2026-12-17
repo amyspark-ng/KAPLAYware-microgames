@@ -1,3 +1,4 @@
+import { IS_TESTER } from "../../paths.ts";
 import Microgame from "../types/microgame.ts";
 
 type MicrogameLoaders = Record<string, () => Promise<{ default: Microgame; }>>;
@@ -9,7 +10,7 @@ type MicrogameLoaders = Record<string, () => Promise<{ default: Microgame; }>>;
 export function createMicrogameLoader(): MicrogameLoaders {
 	// Invalid glob import syntax: Could only use literals
 	// the path is relative to the file it's done in
-	if (import.meta.env.MODULE == "TESTER") return import.meta.glob<{ default: Microgame; }>("../../../authors/*/*/main.{js,ts}");
+	if (IS_TESTER) return import.meta.glob<{ default: Microgame; }>("../../../authors/*/*/main.{js,ts}");
 	else return import.meta.glob<{ default: Microgame; }>("../../../../microgames/authors/*/*/main.{js,ts}");
 }
 

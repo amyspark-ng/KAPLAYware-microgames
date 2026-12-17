@@ -21,7 +21,7 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 */
 	timeLeft(): number;
 	/**
-	 * The result of your Microgame. Wheter the player won or lost.
+	 * The result of your Microgame. Whether the player won or lost.
 	 * @param result
 	 */
 	setResult(result: "win" | "lose"): void;

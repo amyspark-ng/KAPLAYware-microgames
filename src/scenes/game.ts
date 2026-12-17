@@ -16,12 +16,12 @@ k.scene("game", () => {
 
 	// SETS UP THE SCENES AND SUCH
 	const microScene = createMicroScene(k);
-	const microDirector = createMicroDirector(k, [...GLOBAL_STATE.microgames], import.meta.env.SPEED);
+	const microDirector = createMicroDirector(k, [...GLOBAL_STATE.microgames], GLOBAL_STATE.SPEED);
 	microDirector.gamesAvailable = [...GLOBAL_STATE.microgames];
 	const microAct = createMicroAct(k, microScene);
 	microAct.paused = true;
 
-	const microgame = GLOBAL_STATE.microgames.find((game) => getGameKey(game) == `${import.meta.env.AUTHOR}:${import.meta.env.ID}`);
+	const microgame = GLOBAL_STATE.microgames.find((game) => getGameKey(game) == `${GLOBAL_STATE.AUTHOR}:${GLOBAL_STATE.ID}`);
 	const gameKey = getGameKey(microgame);
 	const authorInfo = GLOBAL_STATE.authors[microgame.authorId];
 	// setup needed for microgame

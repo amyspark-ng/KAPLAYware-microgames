@@ -1,3 +1,4 @@
+import { IS_TESTER } from "../../paths.ts";
 import { Author } from "../types/author.ts";
 
 /**
@@ -20,6 +21,6 @@ export async function fetchAuthors(authorFiles: Record<string, Author>): Promise
  * @returns The loaders for the contents of the .json files
  */
 export function createAuthorsLoader() {
-	if (import.meta.env.MODULE == "TESTER") return import.meta.glob<Author>("../../../authors/*/author.json", { eager: true, import: "default" });
+	if (IS_TESTER) return import.meta.glob<Author>("../../../authors/*/author.json", { eager: true, import: "default" });
 	else return import.meta.glob<Author>("../../../../microgames/authors/*/author.json", { eager: true, import: "default" });
 }

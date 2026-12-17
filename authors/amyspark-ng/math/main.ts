@@ -135,7 +135,7 @@ export default createMicrogame({
 			});
 		}
 
-		// checks wheter the result of a division is a whole decimal
+		// checks whether the result of a division is a whole decimal
 		const isWholeDecimal = (a: number, b: number) => {
 			const result = a / b;
 			return Number.isFinite(result) && Math.abs(result - Math.round(result)) < 1e-9;

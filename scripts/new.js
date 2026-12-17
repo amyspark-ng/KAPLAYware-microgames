@@ -19,7 +19,7 @@ export default createMicrogame({
 	bgColor: [31, 16, 42],
 	// The input of your game, the possible options are "arrowkeys", "space", "arrowkeys + space", "mouse"
 	input: "arrowkeys",
-	// Wheter the default game's cursor should be hidden while the game is running
+	// Whether the default game's cursor should be hidden while the game is running
 	hideCursor: false,
 	// The probability of your game unlocking in a gacha-based system
 	gachaProbability: 30,

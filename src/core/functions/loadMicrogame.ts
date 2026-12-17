@@ -1,7 +1,7 @@
+import { getLoadingRoot, IS_TESTER } from "../../paths.ts";
 import Microgame from "../types/microgame.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import createLoadContext from "./createLoad.ts";
-import { getLoadingRoot } from "../../utils.ts";
 
 /**
  * Loads the assets for a Microgame, icon gets loaded sepparately

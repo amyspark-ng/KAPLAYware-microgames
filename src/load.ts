@@ -52,16 +52,9 @@ k.loadSound("bomb-sizzling", "sounds/bomb/sizzling.ogg");
 k.loadSound("bomb-long-sizzling", "sounds/bomb/long_sizzling.ogg");
 
 // # LOADING THE METADATA #
-
 // TODO: do fix on newgrounds that not passing author doesn't fall back to amyspark-ng
-if (import.meta.env.AUTHOR == "null" || import.meta.env.ID == "null") {
-	console.warn(`KAPLAYWARE: The keys you've passed are AUTHOR: ${import.meta.env.AUTHOR} and ID: ${import.meta.env.ID}`);
-}
 
 // # GAME INFO FETCHING #
-const AUTHOR = import.meta.env.AUTHOR == "null" ? "amyspark-ng" : import.meta.env.AUTHOR;
-const ID = import.meta.env.ID == "null" ? "collect" : import.meta.env.ID;
-
 // fetch the info for every microgame (runs main.ts, NOT load()), then load only the selected one
 await k.load((async () => {
 	try {
@@ -98,10 +91,10 @@ await k.load((async () => {
 		GLOBAL_STATE.microgames.push(...foundMicrogames);
 
 		// load assets only for the game being tested right now
-		const selected = foundMicrogames.find(g => g.authorId == AUTHOR && g.id == ID);
+		const selected = foundMicrogames.find(g => g.authorId == GLOBAL_STATE.AUTHOR && g.id == GLOBAL_STATE.ID);
 		if (!selected) {
 			throw new Error(
-				`KAPLAYWARE: Did not find ${AUTHOR}:${ID}. Available: ${foundMicrogames.map(getGameKey).join(", ")}`,
+				`KAPLAYWARE: Did not find ${GLOBAL_STATE.AUTHOR}:${GLOBAL_STATE.ID}. Available: ${foundMicrogames.map(getGameKey).join(", ")}`,
 			);
 		}
 
