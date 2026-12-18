@@ -57,6 +57,7 @@ export default createMicrogame({
 			ctx.loadSound("clean", "sounds/clean.ogg"),
 			ctx.loadSound("throw", "sounds/throw.ogg"),
 			ctx.loadSound("hit", "sounds/hit.ogg"),
+			ctx.loadSound("slide", "sounds/slide.ogg"),
 		]);
 	},
 	start(ctx) {
@@ -69,7 +70,7 @@ export default createMicrogame({
 			return ctx.vec2(
 				cam.x + (m.x - center.x) / scale.x,
 				cam.y + (m.y - center.y) / scale.y,
-			);
+			).sub(0, 50);
 		}
 
 		let camScale = 1.5;
@@ -159,21 +160,6 @@ export default createMicrogame({
 		];
 		ERASER_SHAPE_PTS.forEach((pt, idx) => ERASER_SHAPE_PTS[idx] = pt.add(25));
 
-		// Ray casting: is point p inside the polygon translated to `center`?
-		function inEraser(p: Vec2, center: Vec2) {
-			const x = p.x - center.x;
-			const y = p.y - center.y;
-			let inside = false;
-			for (let i = 0, j = ERASER_SHAPE_PTS.length - 1; i < ERASER_SHAPE_PTS.length; j = i++) {
-				const a = ERASER_SHAPE_PTS[i];
-				const b = ERASER_SHAPE_PTS[j];
-				if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) {
-					inside = !inside;
-				}
-			}
-			return inside;
-		}
-
 		const ERASER_GAP = 15; // roughly half the shape's smallest dimension
 
 		function densify(stroke: Vec2[], maxGap: number) {
@@ -194,7 +180,7 @@ export default createMicrogame({
 				if (stroke.length < 2) continue;
 				let piece = [];
 				for (const p of densify(stroke, ERASER_GAP)) {
-					if (!inEraser(p, center)) {
+					if (!eraser.area.shape?.contains(p.sub(center))) {
 						piece.push(p);
 					}
 					else {
@@ -229,6 +215,9 @@ export default createMicrogame({
 			ctx.sprite("eraser"),
 			ctx.pos(),
 			ctx.z(2),
+			ctx.area({
+				shape: new ctx.Polygon(ERASER_SHAPE_PTS),
+			}),
 		]);
 
 		function smokeParticle() {
@@ -244,7 +233,7 @@ export default createMicrogame({
 			const randomDir = ctx.choose([-1, 1]);
 			ctx.tween(smoke.pos, smoke.pos.add(100 * randomDir, 0), 3, (p) => smoke.pos = p, ctx.easings.linear);
 			ctx.tween(smoke.opacity, 0, 3 / 4, (p) => smoke.opacity = p, ctx.easings.linear);
-			ctx.tween(smoke.angle, randomDir * 90, 3 / 4, (p) => smoke.angle = p, ctx.easings.linear);
+			ctx.tween(smoke.angle, randomDir * 90, 3 / 4, (p) => smoke.angle = p, ctx.easings.linear).onEnd(() => smoke.destroy());
 		}
 
 		function chalkParticle(pos: Vec2 = eraser.pos) {
@@ -321,9 +310,6 @@ export default createMicrogame({
 			const mPos = ctx.mousePos();
 			const withinEdges = mPos.x > topLeft.x && mPos.x < bottomRight.x && mPos.y > topLeft.y && mPos.y < bottomRight.y;
 
-			if (ctx.isMouseMoved() && ctx.isButtonDown("click") && !ctx.getResult() && withinEdges) eraseSound.paused = false;
-			else eraseSound.paused = true;
-
 			// check for edges of board
 			const holding = ctx.isButtonDown("click");
 			eraser.pos = ctx.lerp(eraser.pos, holding ? getWorldMousePos().sub(11) : getWorldMousePos().add(0, 10), 0.5);
@@ -354,9 +340,10 @@ export default createMicrogame({
 			ctx.setCamPos(camPos);
 
 			// can only draw if inside the board
-			erasing = withinEdges && ctx.isButtonDown("click") && !ctx.getResult();
+			erasing = withinEdges && ctx.isButtonDown("click") && !ctx.getResult() || ctx.getResult() == "win";
+			eraseSound.paused = !(erasing && ctx.isMouseMoved());
 
-			if (!ctx.getResult()) {
+			if (!ctx.getResult() || ctx.getResult() == "win") {
 				if (ctx.isButtonPressed("click") && withinEdges) {
 					for (let i = 0; i < ctx.randi(1, 2); i++) {
 						smokeParticle();
@@ -373,7 +360,7 @@ export default createMicrogame({
 			}
 
 			// check for win condition
-			if (!ctx.getResult() && ALL_STROKES.length < OG_STROKE_LENGTH * 0.1) {
+			if (!ctx.getResult() && ALL_STROKES.length < OG_STROKE_LENGTH * 0.05) {
 				win();
 			}
 		});
@@ -381,7 +368,7 @@ export default createMicrogame({
 		ctx.onTimeout(() => {
 			if (ctx.getResult()) return;
 
-			if (!ctx.getResult() && ALL_STROKES.length < OG_STROKE_LENGTH * 0.1) {
+			if (!ctx.getResult() && ALL_STROKES.length < OG_STROKE_LENGTH * 0.05) {
 				win();
 			}
 			else {
@@ -399,7 +386,7 @@ export default createMicrogame({
 
 				ctx.tween(thrownEraser.pos, ctx.center(), 1 / ctx.speed, (p) => thrownEraser.pos = p, ctx.easings.easeOutQuint);
 				ctx.tween(thrownEraser.scale, ctx.vec2(10), 1 / ctx.speed, (p) => thrownEraser.scale = p, ctx.easings.easeOutQuint).onEnd(() => {
-					// TODO: sliding off sound effect
+					ctx.playSound("slide", { detune: ctx.rand(200, 300), speed: 0.5 / ctx.speed });
 					ctx.tween(thrownEraser.pos.y, ctx.center().y + 1000, 2 / ctx.speed, (p) => thrownEraser.pos.y = p, ctx.easings.easeInQuint).onEnd(() => {
 						ctx.finishGame();
 					});

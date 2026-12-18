@@ -226,12 +226,11 @@ export default createMicrogame({
 
 		let prevAngle = 0;
 		let accumulatedAngle = 0;
-		// TODO: the things changed so fix the speed, it sounds too fast now
 
 		const mixingAmount = ctx.getRoundData() > 2 ? 115 : 65;
 		let whiskSound = ctx.playSound("whisk", { paused: true, loop: true });
 		ctx.add([]).onUpdate(() => {
-			const speed = ctx.map(ctx.mouseDeltaPos().len(), 1, 4, 0.6, 1.5);
+			const speed = ctx.mapc(ctx.mouseDeltaPos().len(), 1, 4, 0.6, 1.5);
 			whiskSound.detune = ctx.lerp(whiskSound.detune, ctx.rand(-100, 100), 0.5);
 			whiskSound.speed = speed;
 
@@ -256,12 +255,13 @@ export default createMicrogame({
 			prevAngle = currentAngle;
 			accumulatedAngle += Math.abs(delta);
 			const coolDelta = delta / (Math.PI * 2) * 200;
+			const angleIncrease = coolDelta > 0 ? 1 : coolDelta < 0 ? -1 : 0;
 
 			const progress = accumulatedAngle / mixingAmount;
 			batter.opacity = progress;
 			mix.opacity = 1 - progress;
-			batter.angle = ctx.lerp(batter.angle, batter.angle + coolDelta, 0.1);
-			mix.angle = ctx.lerp(mix.angle, mix.angle + coolDelta, 0.1);
+			batter.angle = ctx.lerp(batter.angle, batter.angle + angleIncrease * ctx.mouseDeltaPos().len() * 10, 0.1);
+			mix.angle = ctx.lerp(mix.angle, mix.angle + angleIncrease * ctx.mouseDeltaPos().len() * 10, 0.1);
 
 			if (accumulatedAngle >= mixingAmount) {
 				ctx.setResult("win");

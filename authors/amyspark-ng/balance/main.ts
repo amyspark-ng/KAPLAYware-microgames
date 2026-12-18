@@ -39,6 +39,10 @@ export default createMicrogame({
 	},
 	start(ctx) {
 		ctx.playSound("windambient", { volume: 0.25, detune: ctx.rand(-100, 100), loop: true });
+		const finishGame = () => {
+			ctx.finishGame();
+			ctx.setRoundData(ctx.getRoundData() ? ctx.getRoundData() + 1 : ctx.getRoundData());
+		};
 
 		const backclouds = ctx.add([ctx.sprite("backclouds"), ctx.pos(), ctx.scale(ctx.rand(0.9, 1.1)), {
 			update() {
@@ -76,7 +80,7 @@ export default createMicrogame({
 			]);
 			ctx.onTimeout(() => {
 				ctx.wait(0.1, () => ctx.setResult("win")); // so bomb explodes mandatory
-				ctx.wait(0.5 / ctx.speed, () => ctx.finishGame());
+				ctx.wait(0.5 / ctx.speed, () => finishGame());
 			});
 		});
 
@@ -84,7 +88,7 @@ export default createMicrogame({
 			ctx.playSound("scream", { detune: ctx.rand(-100, 100) });
 			guylegs.destroy();
 			ctx.setResult("lose");
-			ctx.wait(1, () => ctx.finishGame());
+			ctx.wait(1, () => finishGame());
 			const death = ctx.add([
 				ctx.sprite("guyanim", { frame: 1 }),
 				ctx.pos(left ? guylegs.pos.sub(25, 30) : guylegs.pos.add(20)),
@@ -112,8 +116,8 @@ export default createMicrogame({
 				guyTopAngle += 1;
 			}
 
-			// TODO: use ctx.dt() so it works on every frame rate
-			guyTopAngle += ctx.rand(0.25, 1) * direction;
+			const randAngle = ctx.rand(0.25, 1) * ctx.dt() * 70;
+			guyTopAngle += randAngle * direction;
 
 			if (guytop.angle >= 35 && guytop.frame == 0) {
 				guytop.frame = 1;
@@ -159,20 +163,22 @@ export default createMicrogame({
 		// 	});
 		// }
 
-		const arrow = ctx.add([ctx.scale(0.75, 0.75), ctx.sprite("arrow", { flipX: direction == 1 ? true : false }), ctx.anchor("center"), ctx.opacity(1), ctx.pos(), {
-			add() {
-			},
+		if (ctx.getRoundData() ?? 0 == 0) {
+			const arrow = ctx.add([ctx.scale(0.75, 0.75), ctx.sprite("arrow", { flipX: direction == 1 ? true : false }), ctx.anchor("center"), ctx.opacity(1), ctx.pos(), {
+				add() {
+				},
 
-			update() {
-				arrow.scale.x = ctx.lerp(arrow.scale.x, guyTopAngle <= 10 ? -0.75 : 0.75, 0.5);
-				arrow.pos = guytop.worldPos.sub(0, 110);
+				update() {
+					arrow.scale.x = ctx.lerp(arrow.scale.x, guyTopAngle <= 10 ? -0.75 : 0.75, 0.5);
+					arrow.pos = guytop.worldPos.sub(0, 110);
 
-				if (7 / ctx.speed - ctx.timeLeft() > 2) {
-					arrow.opacity = ctx.lerp(arrow.opacity, 0, 0.25);
-				}
-			},
-		}]);
-		arrow.fadeIn(0.1 / ctx.speed);
+					if (7 / ctx.speed - ctx.timeLeft() > 2) {
+						arrow.opacity = ctx.lerp(arrow.opacity, 0, 0.25);
+					}
+				},
+			}]);
+			arrow.fadeIn(0.1 / ctx.speed);
+		}
 
 		// add birbs
 		for (let i = ctx.randi(1, 3); i > 0; i--) {

@@ -300,8 +300,6 @@ export default createMicrogame({
 			return box;
 		}
 
-		// TODO: change the cursor when when grabbing things
-
 		function scrollConveyor() {
 			ctx.playSound("conveyor", { detune: ctx.rand(-50, 50) });
 			conveyor.vroom = true;
@@ -344,6 +342,10 @@ export default createMicrogame({
 				"item",
 				"notpicked",
 			]);
+
+			item.onHover(() => {
+				ctx.setCursor("pointer");
+			});
 
 			item.onClick(() => {
 				if (!item.exists() || lost) return;
@@ -427,6 +429,16 @@ export default createMicrogame({
 						draggedItem.drop();
 					}
 				});
+
+				ctx.setCursor("down");
+				const ev = ctx.onButtonRelease("click", () => {
+					ctx.setCursor("pointer");
+					ev.cancel();
+				});
+			});
+
+			item.onHoverEnd(() => {
+				ctx.setCursor("cursor");
 			});
 
 			return item;

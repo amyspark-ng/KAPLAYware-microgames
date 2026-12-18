@@ -1,4 +1,4 @@
-import { TweenController, Vec2 } from "kaplay";
+import { GameObj, TweenController, Vec2 } from "kaplay";
 import createMicrogame from "../../../src/core/functions/createMicrogame.ts";
 
 export default createMicrogame({
@@ -160,6 +160,8 @@ export default createMicrogame({
 			},
 		}]);
 		let fishCaught = false;
+		let canCatch = false;
+		ctx.wait(0.5 / ctx.speed, () => canCatch = true);
 
 		ctx.playSound("ambient", { detune: ctx.rand(-50, 50), seek: ctx.rand(0, 8), loop: true });
 
@@ -449,27 +451,21 @@ export default createMicrogame({
 				}
 			});
 
-			fishy.onButtonPress("click", () => {
-				if (ctx.getResult()) return;
-				if (!fishy.isHovering()) {
-					bobberPos.y += 10;
-					ctx.playSound("rod", { speed: 2, detune: -999, volume: 0.5 });
-				}
-				else {
-					// get all caught fishes in case
-					ctx.get("fish").filter((fish) => fish.caught).forEach((fish) => fish.caught = false);
-					fishy.caught = true;
-					ctx.playSound("trapfish", { detune: ctx.rand(-50, 50) });
-					ctx.tween(2, 1, 0.35, (p) => fishy.scale = ctx.vec2(p), ctx.easings.easeOutQuint);
-					fishCaught = fishy.caught;
+			// moved to hover, dragging them to the bombs was kinda fun.......
+			fishy.onHover(() => {
+				const fishAlreadyCaught = ctx.get("fish").find((fish) => fish.caught) ? true : false;
+				const hoveringBomb = ctx.get("bomb").find((bomb) => bomb.isHovering());
+				if ((ctx.getResult())) return;
+				if (!canCatch) return;
+				if (fishAlreadyCaught) return;
+				if (hoveringBomb) return;
 
-					const releaseEv = fishy.onButtonRelease("click", () => {
-						releaseEv.cancel();
-						fishy.caught = false;
-						fishCaught = fishy.caught;
-						dropped = true;
-					});
-				}
+				// get all caught fishes in case
+				ctx.get("fish").filter((fish) => fish.caught).forEach((fish) => fish.caught = false);
+				fishy.caught = true;
+				ctx.playSound("trapfish", { detune: ctx.rand(-50, 50) });
+				ctx.tween(2, 1, 0.35, (p) => fishy.scale = ctx.vec2(p), ctx.easings.easeOutQuint);
+				fishCaught = fishy.caught;
 			});
 		}
 
@@ -510,7 +506,7 @@ export default createMicrogame({
 				ctx.pos(basePos),
 				ctx.anchor("center"),
 				ctx.scale(baseScale),
-				ctx.area({ scale: ctx.vec2(0.765) }),
+				ctx.area({ scale: ctx.vec2(0.75) }),
 				ctx.z(3),
 				ctx.color(),
 			]);
@@ -545,12 +541,6 @@ export default createMicrogame({
 					ctx.wait(2.5 / ctx.speed, () => finishGame());
 				});
 			}
-
-			// TODO: make the fish just grab on the hook by hovering them
-			bomb.onButtonPress("click", () => {
-				if (!bomb.isHovering()) return;
-				explode();
-			});
 
 			const rand = ctx.rand(1, 2);
 			const minDistance = ctx.getRoundData() > 2 ? 80 : 70;

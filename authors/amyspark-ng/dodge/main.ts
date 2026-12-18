@@ -28,8 +28,11 @@ export default createMicrogame({
 			ctx.loadSprite("topclouds", "sprites/topclouds.png"),
 			ctx.loadSprite("dirt", "sprites/dirt.png"),
 			ctx.loadSprite("bush", "sprites/bush.png"),
+			ctx.loadSprite("splat", "sprites/splat.png"),
+			ctx.loadSprite("markyhappy", "sprites/markyhappy.png", { sliceX: 2, sliceY: 1 }),
+			ctx.loadSprite("evilsmile", "sprites/evilsmile.png"),
 			ctx.loadSprite("marky", "sprites/marky.png", {
-				sliceX: 11,
+				sliceX: 13,
 				sliceY: 1,
 				anims: {
 					"idle": {
@@ -59,6 +62,7 @@ export default createMicrogame({
 			ctx.loadSound("squash", "sounds/squash.mp3"),
 			ctx.loadSound("stomp", "sounds/stomp.wav"),
 			ctx.loadSound("crawl", "sounds/crawl.ogg"),
+			ctx.loadSharedSound("confetti", "confetti.mp3"),
 		]);
 	},
 	start(ctx) {
@@ -66,7 +70,6 @@ export default createMicrogame({
 
 		const clampedSpeed = ctx.clamp(ctx.speed, 1, 1.5);
 		const isSnow = ctx.chance(0.25);
-		const enemyHand = ctx.chance(0.25);
 
 		ctx.setGravity(1400);
 
@@ -99,8 +102,8 @@ export default createMicrogame({
 			]);
 		}
 
-		let enemyTime = enemyHand ? 1.5 : 2;
-		let randomTime = ctx.rand(1, 5);
+		let enemyTime = 1.5;
+		let randomTimeStart = ctx.rand(1, 5);
 
 		const crawl = ctx.playSound("crawl", { loop: true, paused: true, detune: ctx.rand(0, 50) });
 		const floor = ctx.add([
@@ -120,7 +123,7 @@ export default createMicrogame({
 			ctx.anchor("center"),
 			{
 				update() {
-					backclouds.pos.y = ctx.center().y - 70 - ctx.wave(-5, 5, randomTime * 2 * ctx.speed);
+					backclouds.pos.y = ctx.center().y - 70 - ctx.wave(-5, 5, randomTimeStart * 2 * ctx.speed);
 				},
 			},
 		]);
@@ -137,71 +140,53 @@ export default createMicrogame({
 			},
 		]);
 
-		let enemy: GameObj<SpriteComp | PosComp | AreaComp | AnchorComp | ZComp> = null as any;
-
-		if (enemyHand) {
-			enemy = ctx.add([
-				ctx.sprite("punch", { frame: 0 }),
-				ctx.pos(),
-				ctx.area({ scale: ctx.vec2(0.5, 1) }),
-				ctx.anchor("bot"),
-				ctx.pos(ctx.center().add(ctx.rand(-100, 100), 0)),
-				ctx.z(1),
-				"foot",
-			]);
-		}
-		else {
-			enemy = ctx.add([
-				ctx.sprite("foot", { frame: 0 }),
-				ctx.pos(),
-				ctx.area({ scale: ctx.vec2(0.5, 1) }),
-				ctx.anchor("bot"),
-				ctx.pos(ctx.center().add(ctx.rand(-100, 100), 0)),
-				ctx.z(1),
-				"foot",
-			]);
-		}
+		const limb = ctx.add([
+			ctx.sprite(ctx.chance(0.5) ? "punch" : "foot"),
+			ctx.pos(),
+			ctx.area({ scale: ctx.vec2(0.5, 1) }),
+			ctx.anchor("bot"),
+			ctx.pos(ctx.center().add(ctx.rand(-100, 100), 0)),
+			ctx.z(1),
+			"foot",
+		]);
+		const limbScale = limb.sprite == "foot" ? ctx.vec2(0.5) : ctx.vec2(0.75, 1);
+		limb.area.offset = limb.sprite == "foot" ? ctx.vec2(50, 0) : ctx.vec2(0);
 
 		const SPEED = 450 * clampedSpeed;
 		let mov = ctx.vec2(0);
 		let lerpMov = ctx.vec2(0);
-		const minDistance = 80;
-		const maxOvershoot = 100;
+		let maxOvershoot = 100;
+		let attacking = true;
 
 		marky.onUpdate(() => {
-			randomTime += ctx.dt();
+			randomTimeStart += ctx.dt();
 
 			// attack pattern
-			if (ctx.timeLeft() > 0) {
-				// Direction the target is moving
-				const direction = mov.x;
+			if (attacking) {
+				let targetX = marky.pos.x - mov.x;
 
-				// Follow marky, but stay behind it
-				let targetX = marky.pos.x - direction * minDistance;
-
-				// Add a continuously changing overshoot
+				// add an overshoot that changes (will be reduced every stomp)
 				targetX += ctx.wave(
 					-maxOvershoot,
 					maxOvershoot,
-					randomTime * ctx.speed,
+					randomTimeStart * ctx.speed,
 				);
 
-				targetX = marky.pos.x;
-				enemy.pos.x = ctx.lerp(
-					enemy.pos.x,
+				limb.pos.x = ctx.lerp(
+					limb.pos.x,
 					targetX,
 					0.05 * ctx.speed,
 				);
 			}
 			else {
-				enemy.pos.y = ctx.lerp(enemy.pos.y, -100, 0.5 * ctx.speed);
+				limb.pos.y = ctx.lerp(limb.pos.y, -100, 0.5 * ctx.speed);
 			}
 
-			if (marky.adjusting || !marky.isGrounded()) enemy.area.scale = ctx.vec2(0);
-			else enemy.area.scale = ctx.vec2(0.5, 1);
+			if (marky.adjusting || !marky.isGrounded()) limb.area.scale = ctx.vec2(0);
+			else limb.area.scale = limbScale;
 
 			// mark
-			if (ctx.getResult() == "lose") return;
+			if (ctx.getResult() != undefined) return;
 			const walking = ctx.isButtonDown("left") || ctx.isButtonDown("right");
 
 			if (marky.isGrounded() && marky.adjusting == false) {
@@ -224,7 +209,7 @@ export default createMicrogame({
 			ctx.z(2),
 			{
 				update() {
-					topclouds.pos.y = ctx.center().y - 90 - ctx.wave(-5, 5, randomTime * clampedSpeed);
+					topclouds.pos.y = ctx.center().y - 90 - ctx.wave(-5, 5, randomTimeStart * clampedSpeed);
 				},
 			},
 		]);
@@ -238,8 +223,8 @@ export default createMicrogame({
 			ctx.anchor("center"),
 			{
 				update() {
-					sun.scale = ctx.vec2(ctx.wave(1.5, 1.75, randomTime));
-					sun.angle = ctx.wave(-10, 10, randomTime);
+					sun.scale = ctx.vec2(ctx.wave(1.5, 1.75, randomTimeStart));
+					sun.angle = ctx.wave(-10, 10, randomTimeStart);
 				},
 			},
 		]);
@@ -257,8 +242,7 @@ export default createMicrogame({
 			});
 		}
 
-		// TODO: the thing follows the player too closely
-		function stomp(limb: typeof enemy) {
+		function stomp() {
 			const highLimb = limb.pos.y;
 
 			// tells you when they're about to hit
@@ -267,8 +251,28 @@ export default createMicrogame({
 					if (marky.isVisuallyColliding(limb)) {
 						ctx.setResult("lose");
 						marky.destroy();
+						ctx.add([
+							ctx.sprite("splat"),
+							ctx.pos(marky.pos.add(0, 20)),
+							ctx.anchor("center"),
+						]);
+
+						// bubble
+						const bubble = ctx.add([
+							ctx.sprite("evilsmile", { flipX: limb.pos.x < ctx.center().x ? true : false }),
+							ctx.pos(limb.pos.x < ctx.center().x ? limb.pos.x + 150 : limb.pos.x - 150, 150),
+							ctx.anchor("center"),
+							ctx.opacity(0),
+							ctx.z(999),
+						]);
+						ctx.tween(0, 1, 0.35 / ctx.speed, (p) => bubble.opacity = p);
+
 						ctx.playSound("squash");
-						ctx.wait(0.75 / ctx.speed, () => ctx.finishGame());
+						// lift limb
+						ctx.wait(0.5 / ctx.speed, () => {
+							ctx.tween(limb.pos.y, limb.pos.y - 150, 0.5 / ctx.speed, (p) => limb.pos.y = p, ctx.easings.easeOutExpo);
+						});
+						ctx.wait(1.5 / ctx.speed, () => ctx.finishGame());
 					}
 
 					ctx.playSound("stomp");
@@ -305,6 +309,9 @@ export default createMicrogame({
 					splatter.onEnd(() => splatter.destroy());
 				});
 			});
+
+			// max overshoot
+			maxOvershoot -= 10;
 		}
 
 		timer.wait(0.75 / ctx.speed, () => {
@@ -317,7 +324,7 @@ export default createMicrogame({
 					enemyTime = 0;
 
 					if (marky.isGrounded() && ctx.timeLeft() > 0 && ctx.getResult() == undefined) {
-						stomp(enemy);
+						stomp();
 					}
 				}
 			});
@@ -326,9 +333,31 @@ export default createMicrogame({
 		ctx.onTimeout(() => {
 			if (ctx.getResult() != undefined) return;
 			ctx.setResult("win");
-			ctx.wait(0.75 / ctx.speed, () => {
-				ctx.finishGame();
-			});
+
+			function grounding() {
+				marky.gravityScale = 0;
+				marky.frame = 0;
+				marky.pos = marky.pos.add(0, -5);
+				ctx.tween(ctx.getCamScale(), ctx.vec2(4), 0.35 / ctx.speed, (p) => ctx.setCamScale(p), ctx.easings.easeOutQuint);
+				ctx.tween(ctx.getCamPos(), marky.pos, 0.35 / ctx.speed, (p) => ctx.setCamPos(p.add(0, 50)), ctx.easings.easeOutQuint);
+
+				ctx.wait(0.25 / ctx.speed, () => {
+					marky.frame = 11;
+					marky.gravityScale = 0;
+
+					ctx.wait(0.25 / ctx.speed, () => {
+						marky.frame = 12;
+						ctx.addConfetti({ pos: marky.pos.add(0, 50) });
+						ctx.playSound("confetti", { speed: ctx.speed });
+						ctx.wait(0.75 / ctx.speed, () => {
+							ctx.finishGame();
+						});
+					});
+				});
+			}
+
+			if (marky.isGrounded()) grounding();
+			else marky.onGround(() => grounding());
 		});
 	},
 });

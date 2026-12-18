@@ -187,7 +187,10 @@ export default createMicrogame({
 
 		hexagon.onClick(() => {
 			ctx.setCursor("down");
-			ctx.onButtonRelease("click", () => ctx.setCursor("pointer"));
+			const ev = ctx.onButtonRelease("click", () => {
+				ctx.setCursor("pointer");
+				ev.cancel();
+			});
 		});
 
 		hexagon.onHoverEnd(() => {

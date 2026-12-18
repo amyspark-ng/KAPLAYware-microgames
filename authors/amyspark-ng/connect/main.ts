@@ -141,7 +141,10 @@ export default createMicrogame({
 
 			plugObj.onClick(() => {
 				ctx.setCursor("down");
-				ctx.onButtonRelease("click", () => ctx.setCursor("pointer"));
+				const ev = ctx.onButtonRelease("click", () => {
+					ctx.setCursor("pointer");
+					ev.cancel();
+				});
 			});
 
 			plugObj.onHoverEnd(() => {

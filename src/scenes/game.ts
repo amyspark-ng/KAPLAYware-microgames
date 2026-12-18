@@ -257,6 +257,7 @@ k.scene("game", () => {
 	});
 
 	// pause/unpause
+	// add a button to quick restart
 	k.onButtonPress("return", () => {
 		if (state == "PLAYING" || state == "PAUSED") {
 			instructions = `Press "ESCAPE" to unpause`;

@@ -30,8 +30,15 @@ export default createMicrogame({
 			ctx.loadSprite("dropper", "sprites/dropper.png"),
 			ctx.loadSprite("hand", "sprites/hand.png"),
 			ctx.loadSprite("spring", "sprites/spring.png"),
-			ctx.loadSprite("claw", "sprites/claw.png", { sliceX: 3, sliceY: 1 }),
 			ctx.loadSprite("boomsquare", "sprites/boomsquare.png"),
+			ctx.loadSprite("thinking", "sprites/thinking.png", {
+				sliceX: 5,
+				sliceY: 1,
+				anims: {
+					"a": { from: 0, to: 4, loop: true },
+				},
+			}),
+			ctx.loadSprite("claw", "sprites/claw.png", { sliceX: 3, sliceY: 1 }),
 
 			ctx.loadSound("piriri", "sounds/piriri.ogg"),
 			ctx.loadSound("coindropping", "sounds/coindropping.ogg"),
@@ -53,6 +60,14 @@ export default createMicrogame({
 		ctx.add([ctx.sprite("dropper"), ctx.z(5)]);
 		ctx.add([ctx.rect(150, 20), ctx.pos(580, 580), ctx.area({ isSensor: true }), ctx.body({ isStatic: true, gravityScale: 0 }), "dropperArea"]);
 
+		// cute little thinking bubble
+		const thinking = ctx.add([
+			ctx.sprite("thinking", { anim: "a" }),
+			ctx.z(1000),
+			ctx.pos(110, 150),
+			ctx.anchor("center"),
+		]);
+
 		const spring = ctx.add([
 			ctx.sprite("spring", { tiled: true }),
 			ctx.anchor("top"),
@@ -67,8 +82,6 @@ export default createMicrogame({
 				},
 			},
 		]);
-
-		// TODO: add a little thinking bubble to show the sprite
 
 		const claw = ctx.add([
 			ctx.sprite("claw", { frame: 0 }),
@@ -94,8 +107,14 @@ export default createMicrogame({
 			// moving so whir
 			if (mov.len() > 0) {
 				gearSound.paused = false;
-				gearSound.detune = ctx.rand(-50, 50);
 				gearSound.speed = ctx.rand(0.8, 1.1);
+
+				let detune = 0;
+				if (mov.y < 0) detune = 100;
+				else if (mov.y > 0) detune = -100;
+				else if (mov.x < 0) detune = -50;
+				else if (mov.x > 0) detune = 50;
+				gearSound.detune = detune * 2;
 			}
 			else {
 				gearSound.paused = true;
@@ -244,11 +263,11 @@ export default createMicrogame({
 		// right wall
 		ctx.add([
 			ctx.rect(10, 225),
-			ctx.pos(ctx.width() - 225, ctx.height() - 250),
+			ctx.pos(ctx.width() - 225, ctx.height() - 210),
 			ctx.area(),
 			ctx.color(ctx.RED),
 			ctx.body({ isStatic: true }),
-		]).hidden = true;
+		]).hidden = false;
 
 		const specialName = ctx.choose(crewNames);
 		const addPlush = (name: string) =>
@@ -274,13 +293,13 @@ export default createMicrogame({
 		const thePlush = addPlush(specialName);
 		thePlush.z = 1;
 		thePlush.pos.y = ctx.center().y - ctx.rand(20, 50);
-		thePlush.onDraw(() => {
-			ctx.drawSprite({
-				sprite: thePlush.sprite + "-o",
-				anchor: "center",
-				opacity: ctx.wave(0.75, 1, ctx.time() * ctx.speed * 2),
-			});
-		});
+		thinking.add([
+			ctx.sprite(thePlush.sprite),
+			ctx.anchor("center"),
+			ctx.z(9999),
+			ctx.pos(10, -25),
+			ctx.scale(1),
+		]);
 
 		ctx.onTimeout(() => {
 			if (ctx.getResult()) return;
