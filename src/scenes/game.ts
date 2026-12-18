@@ -29,7 +29,7 @@ k.scene("game", () => {
 	// TODO: do a step by step guide of functions to run when re-starting a game and what needs to be prepped
 	function startGame() {
 		state = "READY";
-		instructions = `Press "Enter" or "Click" to play!`;
+		instructions = `Press ENTER or CLICK to play!\nR to restart`;
 		lastGameResult = undefined;
 
 		// setup the game
@@ -46,8 +46,6 @@ k.scene("game", () => {
 		if (!microgame.disableBomb) setupExplosive(microAct, microDirector, microgame.duration);
 		let timeOver = false;
 		microAct.root.onUpdate(() => {
-			if (microDirector.finished) return;
-
 			if (microDirector.timeLeft > 0) {
 				microDirector.timeLeft = Math.max(0, microDirector.timeLeft - microAct.ctx.dt());
 			}
@@ -156,7 +154,8 @@ k.scene("game", () => {
 		k.drawText({
 			text: instructions,
 			anchor: "center",
-			pos: k.center().add(0, 55),
+			align: "center",
+			pos: k.center().add(0, 70),
 			scale: k.vec2(0.5),
 		});
 
@@ -257,7 +256,6 @@ k.scene("game", () => {
 	});
 
 	// pause/unpause
-	// add a button to quick restart
 	k.onButtonPress("return", () => {
 		if (state == "PLAYING" || state == "PAUSED") {
 			instructions = `Press "ESCAPE" to unpause`;
@@ -276,6 +274,10 @@ k.scene("game", () => {
 			// and then it shows like a grid of the icons, and you can like choose
 			// k.go("choose")
 		}
+	});
+
+	k.onKeyPress("r", () => {
+		k.go("game");
 	});
 
 	// creates the "READY" state

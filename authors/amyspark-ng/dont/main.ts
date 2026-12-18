@@ -9,7 +9,7 @@ export default createMicrogame({
 	id: "dont",
 	bgColor: [31, 16, 42],
 	duration: 5,
-	input: "arrowkeys",
+	input: "all",
 	urlPrefix: "authors/amyspark-ng/dont/",
 	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
 	async load(ctx) {

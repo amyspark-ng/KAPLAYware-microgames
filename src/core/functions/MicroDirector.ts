@@ -14,13 +14,13 @@ export interface MicroDirector {
 	finishKEvent: KEvent<["win" | "lose"]>;
 	/** The result of the last game */
 	lastGameResult: "win" | "lose";
-	/** Whether the game has finished, TODO: check what is this flag for */
-	finished: boolean;
-	/** How many times have the hearts turned, doesn't get reduced when you lose unlike progress */
-	heartTurns: number;
 	/** How many times have you progressed UP until boss, when you lose it turns back */
 	progress: number;
-	/** How many games you have win */
+	/**
+	 * How many games you have win.
+	 *
+	 * Also works as "heart turns" since it doesn't reduce when you lose
+	 */
 	score: number;
 	/** How many time until bomb explodes */
 	timeLeft: number;
@@ -28,8 +28,6 @@ export interface MicroDirector {
 	speed: number;
 	/** How many lives the player has */
 	lives: number;
-	/** The next score that when it will speed up */
-	nextScoreSpeedUp: number;
 	/** The hat to pick microgames from */
 	microgameHat: Microgame[];
 	/** Solves the bug of "hat clears, gets replenished and COINCIDENTALLY picks the same game that cleared the hat" */
@@ -55,16 +53,27 @@ export interface MicroDirector {
 	/** The current bomb spirte to use if it has been modified by a microgame */
 	currentBombSprite: string;
 
+	/** Whether it's time to speed up */
 	readonly shouldSpeedUp: boolean;
-
+	/**
+	 * 1. Clears the timeout and finish events
+	 * 2. Undefines time left and last game result
+	 * 3. Resets the bomb sprite to #bomb
+	 */
 	resetFromLast(): void;
+	/** Gets a random game from the hat */
 	getGameFromHat(): Microgame;
 	// TODO: check if this is the best way to do this
 	getBossFromHat(): Microgame;
+	/** onTimeout */
 	onTimeout(action: () => void): KEventController;
+	/** onFinish */
 	onFinish(action: (result: "win" | "lose") => void): KEventController;
+	/** Decreases lives and progress */
 	lose(): void;
+	/** Increases score and progress */
 	win(): void;
+	/** Increases speed and sets the next speedup */
 	speedUp(): void;
 }
 
@@ -75,26 +84,25 @@ export interface MicroDirector {
  * @returns
  */
 export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], initialSpeed = import.meta.env.SPEED): MicroDirector {
+	let nextScoreSpeedUp = k.randi(3, 5);
+
 	const microDirector: MicroDirector = {
 		timeoutKEvent: new k.KEvent(),
 		finishKEvent: new k.KEvent(),
 
 		lastGameResult: undefined as unknown as any,
 
-		heartTurns: 0,
 		progress: 0,
 		score: 0,
 		timeLeft: undefined,
 		speed: initialSpeed ?? 1,
 		lives: 4,
-		finished: false,
 		gamesAvailable: [...passedGames],
 		microgameHat: [],
 		bossHat: [],
 		lastGameBeforeClearingHat: undefined,
-		nextScoreSpeedUp: k.randi(3, 5),
 		get shouldSpeedUp() {
-			return this.score >= this.nextScoreSpeedUp;
+			return this.score >= nextScoreSpeedUp;
 		},
 
 		gamesData: {},
@@ -103,7 +111,6 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 		resetFromLast() {
 			this.timeoutKEvent.clear();
 			this.finishKEvent.clear();
-			this.finished = false;
 			this.timeLeft = undefined as unknown as any;
 			this.lastGameResult = undefined as unknown as any;
 			this.currentBombSprite = "#bomb";
@@ -151,7 +158,7 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 		},
 
 		speedUp(this: MicroDirector) {
-			this.nextScoreSpeedUp = this.score + k.randi(3, 5);
+			nextScoreSpeedUp = this.score + k.randi(3, 5);
 			if (this.speed < 1.3) {
 				this.speed += k.rand(0.015, 0.02);
 			}

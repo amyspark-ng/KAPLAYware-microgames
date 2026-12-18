@@ -44,7 +44,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 		ctx.fixed(),
 		"bomb",
 		{
-			conductor: createConductor(microAct, 140, microAct.root, true),
+			conductor: createConductor(ctx, { paused: true }),
 		},
 	]);
 
@@ -284,7 +284,7 @@ export function setupExplosive(microAct: MicroAct, microDirector: MicroDirector,
 	let hasSetResult = false;
 
 	microAct.ctx.add([]).onUpdate(() => {
-		if (microDirector.finished) return;
+		if (microDirector.timeLeft == 0) return;
 
 		if (duration < 60) {
 			// 140 IT'S THE HARDCODED BPM

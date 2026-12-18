@@ -88,8 +88,8 @@ export default createMicrogame({
 	},
 	start(ctx) {
 		ctx.playSound("music", { speed: ctx.speed });
-		// Will get hard the third time you play it
-		const isHard = ctx.getRoundData() > 2;
+		// will get hard the forth time you play it
+		const isHard = ctx.getRoundData() > 3;
 
 		ctx.add([ctx.sprite(ctx.getRoundData() ? "bg2" : "bg"), ctx.z(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
 		let lost = false;
@@ -387,6 +387,7 @@ export default createMicrogame({
 					hasCollided = true;
 					draggedItem.destroy();
 					box.addItem(item);
+					ctx.setCursor("cursor");
 				});
 
 				draggedItem.onUpdate(() => {
@@ -430,14 +431,18 @@ export default createMicrogame({
 					}
 				});
 
-				ctx.setCursor("down");
-				const ev = ctx.onButtonRelease("click", () => {
+				draggedItem.onHover(() => {
 					ctx.setCursor("pointer");
-					ev.cancel();
+				});
+
+				draggedItem.onHoverEnd(() => {
+					if (ctx.getCurDragging() != undefined) return;
+					ctx.setCursor("cursor");
 				});
 			});
 
 			item.onHoverEnd(() => {
+				if (ctx.getCurDragging() != undefined) return;
 				ctx.setCursor("cursor");
 			});
 

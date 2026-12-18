@@ -102,7 +102,7 @@ export default interface Microgame {
 	 *
 	 * If your game is **BOSS** a special graphic will show up signaling `"all"`.
 	 */
-	input: "arrowkeys" | "space" | "arrowkeys + space" | "mouse" | "all" | "keyboard";
+	input: "arrowkeys" | "space" | "arrowkeys + space" | "mouse" | "keyboard" | "all";
 	/**
 	 * Whether the default cursor of the game should be hidden while this game is running.
 	 * @default true

@@ -13,7 +13,7 @@ export default createMicrogame({
 	gachaProbability: 30,
 	bgColor: [31, 16, 42],
 	duration: 10,
-	input: "arrowkeys",
+	input: "arrowkeys + space",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/claw/",
 	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
@@ -267,7 +267,7 @@ export default createMicrogame({
 			ctx.area(),
 			ctx.color(ctx.RED),
 			ctx.body({ isStatic: true }),
-		]).hidden = false;
+		]).hidden = true;
 
 		const specialName = ctx.choose(crewNames);
 		const addPlush = (name: string) =>

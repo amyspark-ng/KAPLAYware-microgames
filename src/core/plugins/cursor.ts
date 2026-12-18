@@ -74,10 +74,27 @@ export function cursorPlug(k: KAPLAYCtx) {
 					hide: false,
 					outline: false,
 					setSprite(spr) {
-						return c.sprite = spr;
 					},
 				},
 			]);
+
+			let userSetSprite = "cursor";
+			let isDown = false;
+			const changeSprite = () => c.sprite = isDown ? "down" : userSetSprite;
+			c.setSprite = (name: string) => {
+				userSetSprite = name;
+				changeSprite();
+			};
+
+			c.onButtonPress("click", () => {
+				isDown = true;
+				changeSprite();
+			});
+
+			c.onButtonRelease("click", () => {
+				isDown = false;
+				changeSprite();
+			});
 
 			c.onUpdate(() => {
 				c.pos = k.mousePos().add(c.width / 2, c.height / 2);

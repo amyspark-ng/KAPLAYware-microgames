@@ -1,5 +1,6 @@
 import { GameObj, KEventController } from "kaplay";
 import { MicroAct } from "../functions/MicroAct.ts";
+import MicrogameContext from "../types/MicrogameContext.ts";
 
 /**
  * Small conductor type for beat counting stuff
@@ -27,19 +28,21 @@ export type Conductor = {
  * @param startPaused
  * @returns Conductor
  */
-export function createConductor(microAct: MicroAct, bpm: number, parent?: GameObj, startPaused: boolean = false): Conductor {
+export function createConductor(ctx: MicrogameContext, opt?: { bpm?: number; parent?: GameObj; paused?: boolean; }): Conductor {
+	opt = opt ?? {};
+	let bpm = opt.bpm ?? 140;
 	let currentBeat = -1;
 	let beatTime = 0;
 	let time = 0;
 	let beatInterval = 60 / bpm;
-	let paused = startPaused;
-	const obj = parent ? parent.add([]) : microAct.root.add([]);
+	let paused = opt.paused ?? false;
+	const obj = ctx.add([]);
 	const beatHitController = obj.add([]);
 
 	obj.onUpdate(() => {
 		if (paused) return;
 		beatInterval = 60 / bpm;
-		time = (time + microAct.ctx.dt()) % 60;
+		time = (time + ctx.dt()) % 60;
 
 		beatTime = time / beatInterval;
 		const oldBeat = Math.floor(currentBeat);

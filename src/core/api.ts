@@ -33,6 +33,7 @@ export const gameAPIs = [
 	"particles",
 	"layer",
 	"drag",
+	"getCurDragging",
 	"timer",
 
 	// functions

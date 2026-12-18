@@ -157,6 +157,7 @@ export default createMicrogame({
 		let lerpMov = ctx.vec2(0);
 		let maxOvershoot = 100;
 		let attacking = true;
+		let canMove = true;
 
 		marky.onUpdate(() => {
 			randomTimeStart += ctx.dt();
@@ -186,7 +187,7 @@ export default createMicrogame({
 			else limb.area.scale = limbScale;
 
 			// mark
-			if (ctx.getResult() != undefined) return;
+			if (ctx.getResult() != undefined || !canMove) return;
 			const walking = ctx.isButtonDown("left") || ctx.isButtonDown("right");
 
 			if (marky.isGrounded() && marky.adjusting == false) {
@@ -333,6 +334,7 @@ export default createMicrogame({
 		ctx.onTimeout(() => {
 			if (ctx.getResult() != undefined) return;
 			ctx.setResult("win");
+			canMove = false;
 
 			function grounding() {
 				marky.gravityScale = 0;

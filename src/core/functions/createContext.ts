@@ -210,7 +210,6 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 		},
 
 		finishGame() {
-			microDirector.finished = true;
 			microDirector.finishKEvent.trigger(microDirector.lastGameResult);
 		},
 
@@ -229,6 +228,10 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 
 		setCursor(spr) {
 			k.getGameCursor().setSprite(spr);
+		},
+
+		getCursor() {
+			return k.getGameCursor().sprite;
 		},
 	} as MicrogameContext;
 }

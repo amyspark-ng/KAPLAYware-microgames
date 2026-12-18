@@ -260,8 +260,8 @@ export default createMicrogame({
 			const progress = accumulatedAngle / mixingAmount;
 			batter.opacity = progress;
 			mix.opacity = 1 - progress;
-			batter.angle = ctx.lerp(batter.angle, batter.angle + angleIncrease * ctx.mouseDeltaPos().len() * 10, 0.1);
-			mix.angle = ctx.lerp(mix.angle, mix.angle + angleIncrease * ctx.mouseDeltaPos().len() * 10, 0.1);
+			batter.angle = ctx.lerp(batter.angle, batter.angle + angleIncrease * ctx.mouseDeltaPos().len(), 0.1);
+			mix.angle = ctx.lerp(mix.angle, mix.angle + angleIncrease * ctx.mouseDeltaPos().len(), 0.1);
 
 			if (accumulatedAngle >= mixingAmount) {
 				ctx.setResult("win");

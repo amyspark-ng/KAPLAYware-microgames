@@ -95,6 +95,10 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 */
 	setCursor(spr: "cursor" | "pointer" | "down" | "like"): void;
 	/**
+	 * Get the sprite of the existing game cursor.
+	 */
+	getCursor(): "cursor" | "pointer" | "down" | "like";
+	/**
 	 * A controller for the function of running out of time.
 	 * @param action The function that will run when you run out of time.
 	 *
