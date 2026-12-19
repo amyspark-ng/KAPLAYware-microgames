@@ -13,7 +13,7 @@ export default createMicrogame({
 	gachaProbability: 30,
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/dodge/",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return await Promise.all([
 			ctx.loadCrew("sprite", "sun"),

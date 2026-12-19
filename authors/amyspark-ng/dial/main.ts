@@ -9,10 +9,10 @@ export default createMicrogame({
 	credits: "Music: DevkyRD",
 	gachaProbability: 30,
 	description: "These pesky companies and their impossible numbers for customer service, dial the correct number by clicking on it on the phone.",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
-	input: "mouse",
+	iconUrl: "sprites/icon.png",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/dial/",
+	input: "mouse",
 	async load(ctx) {
 		return await Promise.all([
 			// ctx.loadSound("music", "sounds/music.mp3"),

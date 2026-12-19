@@ -13,7 +13,7 @@ export default createMicrogame({
 	input: "mouse",
 	hideCursor: true,
 	urlPrefix: "authors/amyspark-ng/tap/",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("screenframe", "sprites/screenframe.png"),

@@ -14,7 +14,7 @@ export default createMicrogame({
 	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/fish/",
 	hideCursor: true,
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadCrew("sprite", "cloud"),

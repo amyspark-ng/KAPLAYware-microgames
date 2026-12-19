@@ -13,7 +13,7 @@ export default createMicrogame({
 	duration: 8,
 	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/sort/",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			...["bag", "money_bag", "bobo", "sukomi", "bean", "zombean", "kat", "marroc", "apple", "cake"].flatMap((a) => [

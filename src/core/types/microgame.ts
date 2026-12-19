@@ -115,15 +115,14 @@ export default interface Microgame {
 	gachaProbability: number;
 	/**
 	 * Icons are special sprites that serve as a little identifier for your Microgame before being unlocked, so they have to be loaded sepparately.
-	 *
 	 * @example
 	 * ```js
 	 * // It will work with urlPrefix.
 	 * urlPrefix: "authors/amyspark-ng/fish/",
-	 * loadIcon: (ctx) => ctx.loadSprite("icon", "sprites/icon.png")
+	 * iconUrl: "sprites/icon.png".
 	 * ```
 	 */
-	loadIcon: (ctx: LoadContext) => Promise<any>;
+	iconUrl: string;
 	/**
 	 * The function where your asset specific games are loaded. Must always follow a specific format so it can be "awaited".
 	 *

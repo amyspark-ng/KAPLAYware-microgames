@@ -11,7 +11,7 @@ export default createMicrogame({
 	duration: 8,
 	input: "arrowkeys",
 	urlPrefix: "authors/amyspark-ng/jump/",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 
 	async load(ctx) {
 		return Promise.all([

@@ -15,7 +15,7 @@ export default createMicrogame({
 	hideCursor: true,
 	input: "mouse",
 	urlPrefix: "authors/amyspark-ng/erase/",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("eraser", "sprites/eraser.png"),

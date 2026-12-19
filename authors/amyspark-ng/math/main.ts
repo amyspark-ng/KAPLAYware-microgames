@@ -15,7 +15,7 @@ export default createMicrogame({
 	credits: "Music: DevkyRD",
 	description: "Use your mouse to write and try to solve the equation on the board.",
 	gachaProbability: 25,
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("background", "sprites/background.png"),

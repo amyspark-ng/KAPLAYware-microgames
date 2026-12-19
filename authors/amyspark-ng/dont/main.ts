@@ -11,7 +11,7 @@ export default createMicrogame({
 	duration: 5,
 	input: "all",
 	urlPrefix: "authors/amyspark-ng/dont/",
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			ctx.loadSprite("explosion", "sprites/explosion.png", { sliceX: 7, sliceY: 1, anims: { "a": { from: 0, to: 6 } } }),

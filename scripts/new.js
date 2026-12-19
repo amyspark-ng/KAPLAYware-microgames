@@ -25,7 +25,7 @@ export default createMicrogame({
 	gachaProbability: 30,
 	urlPrefix: "authors/${AUTHOR}/${ID}/",
 	duration: 8,
-	loadIcon: async (ctx) => ctx.loadSprite("icon", "sprites/icon.png"),
+	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([
 			// ctx.loadSprite("player", "sprites/player.png"),

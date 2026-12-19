@@ -32,7 +32,7 @@ export async function loadMicrogameIcon(k: PKAPLAYCtx, microgame: Microgame) {
 	const key = `${microgame.authorId}:${microgame.id}`;
 	k.loadRoot(getLoadingRoot(microgame));
 	try {
-		await microgame.loadIcon(createLoadContext(k, microgame));
+		await k.loadSprite(`${key}-icon`, microgame.iconUrl);
 	}
 	catch (e) {
 		throw new Error(`KAPLAYWARE: Failed to load icon for ${key}`, { cause: e });
