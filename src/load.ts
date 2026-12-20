@@ -51,13 +51,11 @@ k.loadSound("bomb-flower", "sounds/bomb/flower.ogg");
 k.loadSound("bomb-sizzling", "sounds/bomb/sizzling.ogg");
 k.loadSound("bomb-long-sizzling", "sounds/bomb/long_sizzling.ogg");
 
-// # LOADING THE METADATA #
-// TODO: do fix on newgrounds that not passing author doesn't fall back to amyspark-ng
-
 // # GAME INFO FETCHING #
 // fetch the info for every microgame (runs main.ts, NOT load()), then load only the selected one
 await k.load((async () => {
 	try {
+		// fetch also the info for authors important
 		GLOBAL_STATE.authors = await fetchAuthors(createAuthorsLoader());
 
 		const loaders = createMicrogameLoader();

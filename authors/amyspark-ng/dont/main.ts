@@ -7,6 +7,7 @@ export default createMicrogame({
 	displayName: "DON'T!",
 	gachaProbability: 25,
 	id: "dont",
+	pickingChance: 0.8,
 	bgColor: [31, 16, 42],
 	duration: 5,
 	input: "all",

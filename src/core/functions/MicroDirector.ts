@@ -1,11 +1,10 @@
 import { KEvent, KEventController } from "kaplay";
 import Microgame from "../types/microgame.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
-
-// TODO: cleanup this interface
+import { getGameKey } from "../../utils.ts";
 
 /**
- * Is the object that manages all of the WARE-related actions
+ * Is the object that manages all of the WARE-related actions like keeping track of score, progress, finish events, time set ups and rounds (eg: bomb sprite)
  */
 export interface MicroDirector {
 	/** the KEVENT for timeout */
@@ -30,8 +29,6 @@ export interface MicroDirector {
 	lives: number;
 	/** The hat to pick microgames from */
 	microgameHat: Microgame[];
-	/** Solves the bug of "hat clears, gets replenished and COINCIDENTALLY picks the same game that cleared the hat" */
-	lastGameBeforeClearingHat: Microgame;
 	/** The hat to pick BOSS microgames from */
 	bossHat: Microgame[];
 	/** The games to check */
@@ -55,6 +52,10 @@ export interface MicroDirector {
 
 	/** Whether it's time to speed up */
 	readonly shouldSpeedUp: boolean;
+
+	/** Whether it's time to BOSS up */
+	readonly shouldBossUp: boolean;
+
 	/**
 	 * 1. Clears the timeout and finish events
 	 * 2. Undefines time left and last game result
@@ -73,8 +74,20 @@ export interface MicroDirector {
 	lose(): void;
 	/** Increases score and progress */
 	win(): void;
+	/** Triggers the KEvent and stops it from re-ocurring */
+	finish(): void;
 	/** Increases speed and sets the next speedup */
 	speedUp(): void;
+}
+
+// return whether the game will be in the cycle this time using its picking chance
+function willBeInCycle(k: PKAPLAYCtx, microgame: Microgame) {
+	const chance = Math.round(microgame.pickingChance * 1000);
+	// let's say chance is 0.75, has a chance of 750 being true and a 250 chance of being false
+	return k.gacha<boolean>([
+		[true, chance],
+		[false, 1000 - chance],
+	]);
 }
 
 /**
@@ -85,6 +98,10 @@ export interface MicroDirector {
  */
 export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], initialSpeed = import.meta.env.SPEED): MicroDirector {
 	let nextScoreSpeedUp = k.randi(3, 5);
+	/** Solves the bug of "hat clears, gets replenished and COINCIDENTALLY picks the same game that cleared the hat" */
+	let lastGameBeforeClearingHat: Microgame;
+	/** Makes it so you can't repeat finishGame() until it is unlocked */
+	let finished = false;
 
 	const microDirector: MicroDirector = {
 		timeoutKEvent: new k.KEvent(),
@@ -100,9 +117,12 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 		gamesAvailable: [...passedGames],
 		microgameHat: [],
 		bossHat: [],
-		lastGameBeforeClearingHat: undefined,
 		get shouldSpeedUp() {
 			return this.score >= nextScoreSpeedUp;
+		},
+
+		get shouldBossUp() {
+			return this.progress % 12 == 0;
 		},
 
 		gamesData: {},
@@ -114,20 +134,27 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 			this.timeLeft = undefined as unknown as any;
 			this.lastGameResult = undefined as unknown as any;
 			this.currentBombSprite = "#bomb";
+			finished = false;
 		},
 
 		getGameFromHat(this: MicroDirector) {
 			if (this.microgameHat.length == 0) {
-				this.microgameHat = [...this.gamesAvailable.filter((game) => !game.boss && game != this.lastGameBeforeClearingHat)];
+				// refill
+				for (const microgame of this.gamesAvailable) {
+					// TODO: do boss stuff
+					if (willBeInCycle(k, microgame) && microgame != lastGameBeforeClearingHat && !microgame.boss) this.microgameHat.push(microgame);
+				}
+				console.log(this.microgameHat.map((game) => getGameKey(game)));
 			}
-			const game = k.choose(this.microgameHat);
-			this.microgameHat.splice(this.microgameHat.indexOf(game), 1);
+
+			const microgame = k.choose(this.microgameHat);
+			this.microgameHat.splice(this.microgameHat.indexOf(microgame), 1);
 			// when it chooses a game and the hat is empty now, it will store this game
 			// so that when the hat gets replenished again, it doesn't pick the same game
 			if (this.microgameHat.length == 0) {
-				this.lastGameBeforeClearingHat = game;
+				lastGameBeforeClearingHat = microgame;
 			}
-			return game;
+			return microgame;
 		},
 
 		getBossFromHat(this: MicroDirector) {
@@ -155,6 +182,13 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 		win() {
 			this.score++;
 			this.progress++;
+		},
+
+		finish(this: MicroDirector) {
+			if (!finished) {
+				finished = true;
+				this.finishKEvent.trigger(this.lastGameResult);
+			}
 		},
 
 		speedUp(this: MicroDirector) {

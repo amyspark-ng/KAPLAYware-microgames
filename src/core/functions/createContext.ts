@@ -215,7 +215,7 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 		},
 
 		finishGame() {
-			microDirector.finishKEvent.trigger(microDirector.lastGameResult);
+			microDirector.finish();
 		},
 
 		setRoundData(data) {

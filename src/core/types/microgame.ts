@@ -3,8 +3,6 @@ import LoadContext from "./LoadContext.ts";
 import MicrogameContext from "./MicrogameContext.ts";
 import { ColorContext } from "./ColorContext.ts";
 
-// TODO: add property to make games less likely to show up
-
 /** The properties and the Microgame Interface */
 export default interface Microgame {
 	/**
@@ -115,6 +113,22 @@ export default interface Microgame {
 	 * @default 30 %
 	 */
 	gachaProbability: number;
+	/**
+	 * The probability that your game has of being picked compared to the other games
+	 *
+	 * @example
+	 * ```js
+	 * "jump": 1,
+	 * "stir": 1,
+	 * "run": 1,
+	 * "dodge": 1,
+	 * // All of these games are as likely to be picked
+	 * "dont": 0.8,
+	 * // "dont" only has a 80% chance of being picked, so it's 20% less likely to be picked compared to the others
+	 * ```
+	 * @default 100 %
+	 */
+	pickingChance?: number;
 	/**
 	 * Icons are special sprites that serve as a little identifier for your Microgame before being unlocked, so they have to be loaded sepparately.
 	 * @example

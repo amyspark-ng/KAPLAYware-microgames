@@ -17,7 +17,7 @@ export default createMicrogame({
 	hideCursor: true,
 	gachaProbability: 30,
 	urlPrefix: "authors/amyspark-ng/shoot/",
-	duration: 8,
+	duration: 120,
 	iconUrl: "sprites/icon.png",
 	async load(ctx) {
 		return Promise.all([

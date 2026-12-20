@@ -25,14 +25,14 @@ export default createMicrogame({
 			ctx.loadSound("monkey", "sounds/monkey.mp3"),
 			ctx.loadSound("monkeysad", "sounds/monkeysad.ogg"),
 			ctx.loadSound("tap", "sounds/tap.wav"),
-			ctx.loadSound("tapsong", "sounds/tapsong.wav"),
 			ctx.loadSharedSprite("dirt", "dirt.png"),
 			ctx.loadSharedSound("buzzer", "buzzer.mp3"),
 			ctx.loadSharedSound("bite2", "bite2.ogg"),
+			ctx.loadMusic("music", "sounds/music.wav"),
 		]);
 	},
 	start(ctx) {
-		ctx.playSound("tapsong", { speed: ctx.speed, loop: true });
+		ctx.playMusic("music", { speed: ctx.speed, loop: true });
 		const screen = ctx.add([ctx.sprite("screen"), ctx.color(ctx.mulfok.VOID_PURPLE)]);
 		const screenframe = ctx.add([ctx.sprite("screenframe"), ctx.pos(ctx.center()), ctx.anchor("center")]);
 		const hand = ctx.add([ctx.sprite("hand"), ctx.pos(), ctx.z(2)]);
@@ -67,26 +67,23 @@ export default createMicrogame({
 
 		function monkeyWrong() {
 			lost = true;
+			ctx.setResult("lose");
 			ctx.playSound("monkeysad", { detune: ctx.rand(-50, 50) });
 			ctx.get("number").forEach((n) => n.destroy());
 			ctx.tween(ctx.mulfok.DARK_RED, ctx.mulfok.VOID_VIOLET, 0.5 / ctx.speed, (p) => screen.color = p, ctx.easings.easeOutQuint);
 			const monkey = ctx.add([ctx.sprite("monkeysadscreen"), ctx.opacity(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
 			ctx.tween(0, 0.25, 0.5 / ctx.speed, (p) => monkey.opacity = p, ctx.easings.easeOutQuint);
 			ctx.playSound("buzzer", { detune: ctx.rand(-50, 50) });
-			ctx.setResult("lose");
 			ctx.wait(1 / ctx.speed, () => finishGame());
 		}
 
 		function monkeyGood() {
-			if (ctx.getResult()) return;
+			ctx.setResult("win");
 			ctx.playSound("monkey", { detune: ctx.rand(50, 100) });
 			ctx.tween(ctx.mulfok.BEAN_GREEN, ctx.mulfok.VOID_PURPLE, 0.5 / ctx.speed, (p) => screen.color = p, ctx.easings.easeOutQuint);
 			const monkey = ctx.add([ctx.sprite("monkeyscreen"), ctx.opacity(0), ctx.pos(ctx.center()), ctx.anchor("center")]);
 			ctx.tween(0, 0.25, 0.5 / ctx.speed, (p) => monkey.opacity = p, ctx.easings.easeOutQuint);
-
-			ctx.setResult("win");
 			ctx.wait(1.5 / ctx.speed, () => finishGame());
-
 			ctx.add([ctx.z(0)]).onDraw(() => {
 				const h = ctx.vec2(banana.pos.y, ctx.height() + 50).dist(banana.pos); // height
 				const w = ctx.map(h, 0, ctx.height(), 5, 10); // amplitude
@@ -247,11 +244,12 @@ export default createMicrogame({
 						}
 					}
 					else {
-						if (ctx.getResult()) return;
+						if (ctx.getResult() != undefined) return;
 						monkeyWrong();
 					}
 
 					if (numbersHit.length == numbers.length - 1) {
+						if (ctx.getResult() != undefined) return;
 						monkeyGood();
 					}
 				});
@@ -268,6 +266,7 @@ export default createMicrogame({
 		}
 
 		ctx.onTimeout(() => {
+			if (ctx.getResult() != undefined) return;
 			if (numbersHit.length < numbers.length + 1) monkeyWrong();
 		});
 	},

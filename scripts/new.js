@@ -83,4 +83,4 @@ catch (err) {
 }
 
 // TODO: make it check if there's already a microgame with that prompt, just tell the user don't prohibit it
-// TODO: make it throw an error if there's already a microgame with that prompt by an author
+// TODO: make it throw an error if there's already a microgame with that prompt by the same author

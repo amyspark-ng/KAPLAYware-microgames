@@ -23,5 +23,6 @@ export default function createMicrogame(microgame: Microgame): Microgame {
 
 	// avoid errors
 	if (!microgame.credits) microgame.credits = "";
+	if (!microgame.pickingChance) microgame.pickingChance = 1;
 	return microgame;
 }

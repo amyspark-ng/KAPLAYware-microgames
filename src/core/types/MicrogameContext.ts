@@ -114,7 +114,4 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	onTimeout: MicroDirector["onTimeout"];
 };
 
-// TODO: maybe add an option to get the game's properties as readonly
-// this way, prepTrans doesn't have to be so weird, just get the game from ctx.getGameProps()
-
 export default MicrogameContext;
