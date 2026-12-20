@@ -132,7 +132,7 @@ export default createMicrogame({
 				},
 			}),
 
-			ctx.loadSound("music", "sounds/music.mp3"),
+			ctx.loadMusic("music", "sounds/music.mp3"),
 			ctx.loadSound("fullcombo", "sounds/clickeryfullcombo.ogg"),
 			ctx.loadSound("clickpress", "sounds/clickPress.ogg"),
 			ctx.loadSound("powerup", "sounds/powerup.ogg"),
@@ -141,7 +141,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.playSound("music", { speed: ctx.speed });
+		ctx.playMusic("music", { speed: ctx.speed });
 
 		const SCORE_TO_WIN = Math.round(ctx.randi(15, 30) / ctx.speed);
 		let score = 0;

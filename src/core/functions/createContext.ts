@@ -150,26 +150,29 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 			});
 		},
 
+		// # is to ignore game prefix
+		// (eg: bomb runs on the game's microact, that's why the !game condition doesn't work)
 		playSound: !game
 			? (src, options) => {
 				// @ts-ignore
-				return microAct.channel.playSound(src, options);
+				return microAct.channel.getChannel("sfx").playSound(src, options);
 			}
 			: (src, options) => {
 				// if typeof src is string and it doesn't start with "@" then prefix the gamekey
-				src = typeof src == "string" ? (src.startsWith("@") ? src : `${gameKey}-${src}`) : src as string | SoundData;
-				const sound = microAct.channel.playSound(src, options);
+				src = typeof src == "string" ? (src.startsWith("#") ? src.slice(1) : `${gameKey}-${src}`) : src as string | SoundData;
+				const sound = microAct.channel.getChannel("sfx").playSound(src, options);
 				return sound;
 			},
 
+		// # is to ignore game prefix
 		playMusic: !game
 			? (src, options) => {
-				return microAct.channel.playMusic(src, options);
+				return microAct.channel.getChannel("music").playMusic(src, options);
 			}
 			: (src, options) => {
 				// if typeof src is string and it doesn't start with "@" then prefix the gamekey
-				src = typeof src == "string" ? (src.startsWith("@") ? src : `${gameKey}-${src}`) : src;
-				const music = microAct.channel.playMusic(src, options);
+				src = typeof src == "string" ? (src.startsWith("#") ? src : `${gameKey}-${src}`) : src;
+				const music = microAct.channel.getChannel("music").playMusic(src, options);
 				return music;
 			},
 

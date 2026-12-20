@@ -3,6 +3,8 @@ import LoadContext from "./LoadContext.ts";
 import MicrogameContext from "./MicrogameContext.ts";
 import { ColorContext } from "./ColorContext.ts";
 
+// TODO: add property to make games less likely to show up
+
 /** The properties and the Microgame Interface */
 export default interface Microgame {
 	/**

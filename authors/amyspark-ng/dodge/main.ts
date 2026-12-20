@@ -58,7 +58,7 @@ export default createMicrogame({
 				},
 			}),
 
-			ctx.loadSound("music", "sounds/music.mp3"),
+			ctx.loadMusic("music", "sounds/music.mp3"),
 			ctx.loadSound("squash", "sounds/squash.mp3"),
 			ctx.loadSound("stomp", "sounds/stomp.wav"),
 			ctx.loadSound("crawl", "sounds/crawl.ogg"),
@@ -66,7 +66,7 @@ export default createMicrogame({
 		]);
 	},
 	start(ctx) {
-		ctx.playSound("music", { speed: ctx.speed });
+		ctx.playMusic("music", { speed: ctx.speed });
 
 		const clampedSpeed = ctx.clamp(ctx.speed, 1, 1.5);
 		const isSnow = ctx.chance(0.25);

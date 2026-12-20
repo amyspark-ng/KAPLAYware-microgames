@@ -88,7 +88,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 		ctx.z(999),
 	]);
 
-	let longSizzling = longBomb ? microAct.channel.playSound("bomb-long-sizzling", { volume: 0 }) : undefined as SoundPlay;
+	let longSizzling = longBomb ? microAct.ctx.playSound("#bomb-long-sizzling", { volume: 0 }) : undefined as SoundPlay;
 	let movingFuse = false;
 	bomb.onUpdate(() => {
 		if (!longBomb) {
@@ -118,7 +118,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 				// tick one more time...
 				explode();
 				longSizzling.stop();
-				microAct.channel.clearAudio(longSizzling);
+				microAct.channel.getChannel("sfx").clearAudio(longSizzling);
 			}
 
 			longSizzling.volume = ctx.map(width, 0, ctx.width() / 2 + 250, 1, 0);
@@ -143,7 +143,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 			bomb.trigger("explode");
 			destroy();
 			microAct.ctx.addKaboom(bombSpr.pos, { speed: 1, comps: [microAct.ctx.z(1000)] });
-			microAct.channel.playSound("bomb-explosion");
+			microAct.ctx.playSound("#bomb-explosion");
 			hasExploded = true;
 		}
 		else {
@@ -165,7 +165,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 				ctx.shake(100, 10);
 				ctx.loop(0.35, () => {
 					volume -= 0.1;
-					microAct.channel.playSound("bomb-explosion", { volume: volume, speed: 0.85 });
+					microAct.ctx.playSound("#bomb-explosion", { volume: volume, speed: 0.85 });
 				}, 10);
 			});
 
@@ -191,7 +191,7 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 			beatsLeft--;
 			const tweenMult = 2 - beatsLeft + 1; // goes from 1 to 3;
 			microAct.root.tween(ctx.vec2(1).add(0.33 * tweenMult), ctx.vec2(1).add((0.33 * tweenMult) / 2), 0.5 / 3, (p) => bombSpr.scale = p, ctx.easings.easeOutQuint);
-			microAct.channel.playSound("bomb-tick", { detune: 25 * 2 - beatsLeft });
+			microAct.ctx.playSound("#bomb-tick", { detune: 25 * 2 - beatsLeft });
 			if (beatsLeft == 2) bombSpr.color = ctx.YELLOW;
 			else if (beatsLeft == 1) bombSpr.color = ctx.RED.lerp(ctx.YELLOW, 0.5);
 			else if (beatsLeft == 0) bombSpr.color = ctx.RED;
@@ -231,8 +231,8 @@ export function addBomb(microAct: MicroAct, duration?: number): Bomb {
 		fuse.fadeOut(bomb.conductor.beatInterval / 3).onEnd(() => fuse.destroy());
 		numberText?.fadeOut(bomb.conductor.beatInterval / 3).onEnd(() => numberText.destroy());
 		// TODO: make a smoke animation here or something
-		microAct.channel.playSound("bomb-extinguish", { detune: ctx.rand(-10, 10) });
-		microAct.channel.playSound("bomb-flower", { detune: ctx.rand(-10, 10) });
+		microAct.ctx.playSound("#bomb-extinguish", { detune: ctx.rand(-10, 10) });
+		microAct.ctx.playSound("#bomb-flower", { detune: ctx.rand(-10, 10) });
 		cordtip.play("a");
 	}
 

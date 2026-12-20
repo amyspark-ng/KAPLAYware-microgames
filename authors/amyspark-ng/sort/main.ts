@@ -83,11 +83,11 @@ export default createMicrogame({
 			ctx.loadSharedSound("buzzer", "buzzer.mp3"),
 			ctx.loadSharedSound("confetti", "confetti.mp3"),
 			ctx.loadSound("marker", "sounds/marker.mp3"),
-			ctx.loadSound("music", "sounds/music.mp3"),
+			ctx.loadMusic("music", "sounds/music.mp3"),
 		]);
 	},
 	start(ctx) {
-		ctx.playSound("music", { speed: ctx.speed });
+		ctx.playMusic("music", { speed: ctx.speed });
 		// will get hard the forth time you play it
 		const isHard = ctx.getRoundData() > 3;
 

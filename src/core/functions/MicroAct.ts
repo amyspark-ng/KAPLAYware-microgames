@@ -64,12 +64,16 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 		}]);
 	}
 
+	const masterChannel = k.createChannel(Math.random().toString(36));
+	masterChannel.createChannel("sfx");
+	masterChannel.createChannel("music");
+
 	const act: MicroAct = {
 		microScene: microScene,
 		root: createRoot(),
 		time: 0,
 		mousePos: k.mousePos(),
-		channel: k.createChannel(Math.random().toString(36)),
+		channel: masterChannel,
 		ctx: null as unknown as any,
 		get paused() {
 			return paused;

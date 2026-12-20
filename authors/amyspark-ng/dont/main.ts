@@ -30,11 +30,11 @@ export default createMicrogame({
 			ctx.loadSprite("sign", "sprites/sign.png"),
 			ctx.loadSound("tick", "sounds/tick.ogg"),
 			ctx.loadSharedSound("explode", "explode.mp3"),
-			ctx.loadSound("music", "sounds/music.ogg"),
+			ctx.loadMusic("music", "sounds/music.ogg"),
 		]);
 	},
 	start(ctx) {
-		ctx.playSound("music");
+		ctx.playMusic("music");
 		const game = ctx.add([ctx.timer()]);
 		const frame = game.add([ctx.sprite("frame"), ctx.z(1)]);
 
