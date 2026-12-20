@@ -1,4 +1,4 @@
-import { SoundData } from "kaplay";
+import { SoundData, TimerComp } from "kaplay";
 import { getGameKey, mergeWithRef, pickKeysInObj } from "../../utils.ts";
 import { gameAPIs } from "../api.ts";
 import Microgame from "../types/microgame.ts";
@@ -74,6 +74,8 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 				},
 			};
 		},
+
+		timer: (maxLoopsPerFrame) => microAct.root.add([k.timer(maxLoopsPerFrame)]).c("timer") as TimerComp,
 
 		getCamRot: () => microAct.microScene.camera.angle,
 		setCamRot: (val: number) => microAct.microScene.camera.angle = val,
