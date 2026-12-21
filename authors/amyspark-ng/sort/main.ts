@@ -79,7 +79,7 @@ export default createMicrogame({
 			ctx.loadSprite("daystext", "sprites/daystext.png", { sliceX: 3, sliceY: 1 }),
 			ctx.loadSprite("flaps", "sprites/flaps.png", { sliceX: 2, sliceY: 1 }),
 			ctx.loadSound("conveyor", "sounds/conveyor.ogg"),
-			ctx.loadSound("box", "sounds/box.ogg"),
+			ctx.loadSharedSound("box", "box.ogg"),
 			ctx.loadSharedSound("buzzer", "buzzer.mp3"),
 			ctx.loadSharedSound("confetti", "confetti.mp3"),
 			ctx.loadSound("marker", "sounds/marker.mp3"),

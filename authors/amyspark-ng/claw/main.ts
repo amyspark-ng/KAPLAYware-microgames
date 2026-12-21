@@ -47,7 +47,7 @@ export default createMicrogame({
 			ctx.loadSound("squeak", "sounds/squeak.ogg"),
 			ctx.loadSound("win", "sounds/win.ogg"),
 			ctx.loadSound("yippee", "sounds/yippee.ogg"),
-			ctx.loadSound("aww", "sounds/aww.ogg"),
+			ctx.loadSharedSound("aww", "aww.ogg"),
 		]);
 	},
 	start(ctx) {

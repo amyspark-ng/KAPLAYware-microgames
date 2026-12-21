@@ -17,7 +17,7 @@ export default createMicrogame({
 		return await Promise.all([
 			// ctx.loadSound("music", "sounds/music.mp3"),
 			ctx.loadSound("dialtone", "sounds/dialtone.ogg"),
-			ctx.loadSound("phonetalking", "sounds/phonetalking.ogg"),
+			ctx.loadSharedSound("phonetalking", "phonetalking.ogg"),
 			ctx.loadSound("button", "sounds/button.ogg"),
 			ctx.loadSprite("left", "sprites/left.png", { sliceX: 2, sliceY: 1 }),
 			ctx.loadSprite("bg1", "sprites/bg1.png"),

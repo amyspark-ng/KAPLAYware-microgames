@@ -75,6 +75,12 @@ export function cursorPlug(k: KAPLAYCtx) {
 					outline: false,
 					setSprite(spr) {
 					},
+					drawInspect() {
+						k.drawCircle({
+							radius: 5,
+							color: k.BLUE,
+						});
+					},
 				},
 			]);
 
