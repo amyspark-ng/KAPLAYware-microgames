@@ -64,6 +64,7 @@ try {
 					id: AUTHOR,
 					displayName: AUTHOR,
 					link: `${AUTHOR}.com`,
+					"newgroundsProfile": undefined,
 				},
 			),
 			{ encoding: "utf8" },

@@ -5,4 +5,5 @@ export type Author = {
 	id: string;
 	displayName: string;
 	link: string;
+	newgroundsProfile?: string;
 };
