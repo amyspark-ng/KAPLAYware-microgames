@@ -59,7 +59,6 @@ export default createMicrogame({
 			}),
 
 			ctx.loadMusic("music", "sounds/music.mp3"),
-			ctx.loadSound("squash", "sounds/squash.mp3"),
 			ctx.loadSound("stomp", "sounds/stomp.wav"),
 			ctx.loadSound("crawl", "sounds/crawl.ogg"),
 			ctx.loadSharedSound("squash", "squash.mp3"),
@@ -106,7 +105,7 @@ export default createMicrogame({
 		let enemyTime = 1.5;
 		let randomTimeStart = ctx.rand(1, 5);
 
-		const crawl = ctx.playSound("crawl", { loop: true, paused: true, detune: ctx.rand(0, 50) });
+		const crawlSound = ctx.playSound("crawl", { loop: true, paused: true, detune: ctx.rand(0, 50) });
 		const floor = ctx.add([
 			ctx.sprite("floor"),
 			ctx.pos(ctx.center().x + ctx.rand(-10, -20), ctx.height() - 30),
@@ -196,7 +195,7 @@ export default createMicrogame({
 				else if (!walking && marky.getCurAnim()?.name != "idle" && marky.isGrounded()) marky.play("idle");
 			}
 
-			crawl.paused = !(walking && marky.isGrounded() && ctx.getResult() == undefined);
+			crawlSound.paused = !(walking && marky.isGrounded() && ctx.getResult() == undefined);
 			marky.flipX = ctx.isButtonDown("left");
 			mov.x = ctx.isButtonDown("left") ? -1 : ctx.isButtonDown("right") ? 1 : 0;
 			lerpMov = ctx.lerp(lerpMov, mov, 0.5);
@@ -251,6 +250,7 @@ export default createMicrogame({
 			ctx.tween(limb.pos.y, limb.pos.y - 100, 0.5 / ctx.speed, (p) => limb.pos.y = p, ctx.easings.easeOutExpo).onEnd(() => {
 				ctx.tween(limb.pos.y, ctx.height() - 40, 0.1 / ctx.speed, (p) => limb.pos.y = p, ctx.easings.easeOutExpo).onEnd(() => {
 					if (marky.isVisuallyColliding(limb)) {
+						crawlSound.stop();
 						ctx.setResult("lose");
 						marky.destroy();
 						ctx.add([
@@ -339,6 +339,7 @@ export default createMicrogame({
 
 			function grounding() {
 				marky.gravityScale = 0;
+				marky.stop();
 				marky.frame = 0;
 				marky.pos = marky.pos.add(0, -5);
 				ctx.tween(ctx.getCamScale(), ctx.vec2(4), 0.35 / ctx.speed, (p) => ctx.setCamScale(p), ctx.easings.easeOutQuint);
