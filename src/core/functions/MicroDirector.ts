@@ -194,10 +194,10 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 		speedUp(this: MicroDirector) {
 			nextScoreSpeedUp = this.score + k.randi(3, 5);
 			if (this.speed < 1.3) {
-				this.speed += k.rand(0.015, 0.02);
+				this.speed += k.rand(0.1, 0.02);
 			}
 			else {
-				this.speed += k.rand(0.0025, 0.005);
+				this.speed += k.rand(0.01 / 2, 0.01);
 			}
 		},
 	};

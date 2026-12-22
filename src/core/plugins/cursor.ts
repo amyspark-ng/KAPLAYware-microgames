@@ -1,12 +1,14 @@
 // bomb and conductor are added and deleted within the same scope, cursor is needed all throughout the game, that is why it's a plugin
-import PKAPLAYCtx from "../types/pluggedKaplay.ts";
-import { GameObj, KAPLAYCtx, SpriteComp } from "kaplay";
+import { GameObj, KAPLAYCtx, PosComp, SpriteComp } from "kaplay";
 
 /**
  * The cursor for the entire game, just a small sprite with some features
  */
 type GameCursor = GameObj<
-	SpriteComp | {
+	| PosComp
+	| SpriteComp
+	| {
+		followMouse: boolean;
 		outline: boolean;
 		hide: boolean;
 		/**
@@ -22,6 +24,8 @@ type GameCursor = GameObj<
  */
 export function cursorPlug(k: KAPLAYCtx) {
 	let cursor: GameCursor = null;
+	let followMouse = true;
+	let followingLerpiness = 1;
 
 	return {
 		loadCursor(url: string) {
@@ -73,6 +77,16 @@ export function cursorPlug(k: KAPLAYCtx) {
 				{
 					hide: false,
 					outline: false,
+					set followMouse(v) {
+						if (v == followMouse) return;
+						followMouse = v;
+						if (followMouse) {
+							k.tween(0, 1, 0.75, (p) => followingLerpiness = p, k.easings.easeInSine);
+						}
+					},
+					get followMouse() {
+						return followMouse;
+					},
 					setSprite(spr) {
 					},
 					drawInspect() {
@@ -103,7 +117,10 @@ export function cursorPlug(k: KAPLAYCtx) {
 			});
 
 			c.onUpdate(() => {
-				c.pos = k.mousePos().add(c.width / 2, c.height / 2);
+				if (followMouse) {
+					const pos = k.mousePos().add(c.width / 2, c.height / 2);
+					c.pos = k.lerp(c.pos, pos, followingLerpiness);
+				}
 				c.opacity = k.lerp(c.opacity, c.hide ? 0 : 1, 0.5);
 				c.frame = c.outline ? 1 : 0;
 			});
