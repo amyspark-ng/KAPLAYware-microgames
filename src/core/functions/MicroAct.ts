@@ -1,4 +1,4 @@
-import { AudioChannel, ColorComp, GameObj, RectComp, TimerComp, Vec2 } from "kaplay";
+import { AudioChannel, ColorComp, GameObj, OpacityComp, RectComp, TimerComp, Vec2, ZComp } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import { MicroScene } from "./MicroScene.ts";
 import { MicrogameContext } from "../types/MicrogameContext.ts";
@@ -17,7 +17,7 @@ export interface MicroAct {
 	 *
 	 * Gets re-created every time you do {@link MicroAct.reset `MicroAct.reset()`}
 	 */
-	root: GameObj<TimerComp | ColorComp | RectComp>;
+	root: GameObj<TimerComp | ColorComp | RectComp | OpacityComp | ZComp>;
 	/**
 	 *  The equivalent to {@link PKAPLAYCtx.time() `time()`}
 	 */
@@ -57,7 +57,7 @@ export function createMicroAct(k: PKAPLAYCtx, microScene: MicroScene) {
 	let paused = false;
 
 	function createRoot() {
-		return microScene.scene.add([k.timer(), k.color(), k.rect(microScene.width, microScene.height), k.layer("microgame"), {
+		return microScene.scene.add([k.timer(), k.z(0), k.opacity(), k.color(k.mulfok.PINK), k.rect(microScene.width, microScene.height), k.layer("microgame"), {
 			update() {
 				// no need to check if paused, root will be paused so onUpdate won't run
 				act.time += k.dt();

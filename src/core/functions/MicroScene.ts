@@ -1,4 +1,4 @@
-import { ColorComp, GameObj, MaskComp, PosComp, RectComp, RotateComp, ScaleComp, Vec2 } from "kaplay";
+import { ColorComp, GameObj, MaskComp, OpacityComp, PosComp, RectComp, RotateComp, ScaleComp, Vec2 } from "kaplay";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 
 /**
@@ -11,10 +11,10 @@ export interface MicroScene {
 	scale: Vec2;
 	pos: Vec2;
 	root: GameObj;
-	gameBox: GameObj<RectComp | ColorComp | ScaleComp | PosComp>;
+	gameBox: GameObj<RectComp | ColorComp | ScaleComp | PosComp | OpacityComp>;
 	maskObj: GameObj<RectComp | PosComp | MaskComp | ColorComp>;
 	fixedObj: GameObj;
-	camera: GameObj<PosComp | ScaleComp | RotateComp | RectComp | { shake: number; }>;
+	camera: GameObj<PosComp | ScaleComp | RotateComp | RectComp | OpacityComp | { shake: number; }>;
 	scene: GameObj<PosComp>;
 }
 
@@ -49,6 +49,7 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 		k.scale(1),
 		k.pos(microScene.pos),
 		k.anchor("center"),
+		k.opacity(),
 	]);
 
 	microScene.maskObj = microScene.gameBox.add([
@@ -60,6 +61,7 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 
 	microScene.fixedObj = microScene.maskObj.add([]);
 
+	// TODO: will shake even if paused fix that
 	const shakeCameraObject = microScene.maskObj.add([
 		k.pos(),
 	]);
@@ -70,6 +72,7 @@ export function createMicroScene(k: PKAPLAYCtx, parent = k.getTreeRoot(), width 
 		k.rotate(0),
 		k.anchor("center"),
 		k.scale(1),
+		k.opacity(),
 		k.color(k.GREEN),
 		{
 			shake: 0,
