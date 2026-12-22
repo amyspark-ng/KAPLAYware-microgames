@@ -144,9 +144,9 @@ export function createMicroDirector(k: PKAPLAYCtx, passedGames: Microgame[], ini
 					// TODO: do boss stuff
 					if (willBeInCycle(k, microgame) && microgame != lastGameBeforeClearingHat && !microgame.boss) this.microgameHat.push(microgame);
 				}
-				console.log(this.microgameHat.map((game) => getGameKey(game)));
 			}
 
+			k.shuffle(this.microgameHat);
 			const microgame = k.choose(this.microgameHat);
 			this.microgameHat.splice(this.microgameHat.indexOf(microgame), 1);
 			// when it chooses a game and the hat is empty now, it will store this game

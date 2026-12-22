@@ -458,7 +458,7 @@ export default createMicrogame({
 				if ((ctx.getResult())) return;
 				if (!canCatch) return;
 				if (fishAlreadyCaught) return;
-				if (hoveringBomb) return;
+				if (hoveringBomb != undefined) return;
 
 				// get all caught fishes in case
 				ctx.get("fish").filter((fish) => fish.caught).forEach((fish) => fish.caught = false);
