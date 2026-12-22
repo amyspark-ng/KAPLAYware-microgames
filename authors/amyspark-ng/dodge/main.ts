@@ -62,6 +62,7 @@ export default createMicrogame({
 			ctx.loadSound("squash", "sounds/squash.mp3"),
 			ctx.loadSound("stomp", "sounds/stomp.wav"),
 			ctx.loadSound("crawl", "sounds/crawl.ogg"),
+			ctx.loadSharedSound("squash", "squash.mp3"),
 			ctx.loadSharedSound("confetti", "confetti.mp3"),
 		]);
 	},

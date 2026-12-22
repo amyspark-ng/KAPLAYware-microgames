@@ -109,6 +109,12 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 
 		time: () => microAct.time,
 		mousePos: () => microAct.mousePos,
+		// @ts-ignore
+		onButtonPress: (...args) => microAct.root.onButtonPress(...args),
+		// @ts-ignore
+		onButtonDown: (...args) => microAct.root.onButtonDown(...args),
+		// @ts-ignore
+		onButtonRelease: (...args) => microAct.root.onButtonRelease(...args),
 
 		tween: microAct.root.tween,
 		loop: microAct.root.loop,

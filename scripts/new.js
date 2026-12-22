@@ -37,6 +37,14 @@ export default createMicrogame({
 });
 `;
 
+const authorContent = `{
+	"id": "${AUTHOR}",
+	"displayName": "${AUTHOR}",
+	"link": "${AUTHOR}",
+	"newgroundsProfile": "undefined"
+}
+`;
+
 const gameDir = join("authors", AUTHOR, ID);
 const filePath = join(gameDir, "main.js");
 
@@ -57,18 +65,8 @@ try {
 
 	try {
 		await mkdir(dirname(authorJsonPath), { recursive: true });
-		await writeFile(
-			authorJsonPath,
-			JSON.stringify(
-				{
-					id: AUTHOR,
-					displayName: AUTHOR,
-					link: `${AUTHOR}.com`,
-					"newgroundsProfile": undefined,
-				},
-			),
-			{ encoding: "utf8" },
-		);
+		// creates the main file and writes content to it
+		await writeFile(authorJsonPath, authorContent, "utf8");
 	}
 	catch (error) {
 		// EEXIST means author.json already exists

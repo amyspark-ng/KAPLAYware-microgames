@@ -13,7 +13,9 @@ import { MicrogameContext } from "../types/MicrogameContext.ts";
 export interface MicroAct {
 	microScene: MicroScene;
 	/**
-	 * The root object of this MicroAct, child of the {@link MicroAct.microScene `microScene`}
+	 * The root object of this MicroAct, child of the {@link MicroAct.microScene `microScene`}.
+	 *
+	 * Gets re-created every time you do {@link MicroAct.reset `MicroAct.reset()`}
 	 */
 	root: GameObj<TimerComp | ColorComp | RectComp>;
 	/**
@@ -29,7 +31,7 @@ export interface MicroAct {
 	 */
 	paused: boolean;
 	/**
-	 * The {@link `AudioChannel` AudioChannel} to handle audio in general
+	 * The {@link AudioChannel `AudioChannel`} to handle audio in general
 	 */
 	channel: AudioChannel;
 	/**

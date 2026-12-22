@@ -92,7 +92,7 @@ await k.load((async () => {
 		const selected = foundMicrogames.find(g => g.authorId == GLOBAL_STATE.AUTHOR && g.id == GLOBAL_STATE.ID);
 		if (!selected) {
 			throw new Error(
-				`KAPLAYWARE: Did not find ${GLOBAL_STATE.AUTHOR}:${GLOBAL_STATE.ID}. Available: ${foundMicrogames.map(getGameKey).join(", ")}`,
+				`KAPLAYWARE: Did not find ${GLOBAL_STATE.AUTHOR}:${GLOBAL_STATE.ID}.}`,
 			);
 		}
 
