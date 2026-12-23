@@ -17,7 +17,6 @@ export default function createMicrogame(microgame: Microgame): Microgame {
 	// boss and input
 	if (!microgame.boss) {
 		microgame.boss = false;
-		if (microgame.input == "all") microgame.input = "arrowkeys + space";
 	}
 	if (microgame.boss) microgame.input = "all";
 
