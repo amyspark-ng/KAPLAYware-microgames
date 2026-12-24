@@ -108,11 +108,11 @@ export default createMicrogame({
 		guytop.onUpdate(() => {
 			guytop.angle = ctx.lerp(guytop.angle, guyTopAngle, 0.1);
 			if (ctx.isButtonDown("left")) {
-				direction = ctx.rand(-1, -2);
+				direction = ctx.rand(-1, -3);
 				guyTopAngle -= 1;
 			}
 			if (ctx.isButtonDown("right")) {
-				direction = ctx.rand(1, 2);
+				direction = ctx.rand(1, 3);
 				guyTopAngle += 1;
 			}
 

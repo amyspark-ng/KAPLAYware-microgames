@@ -51,6 +51,10 @@ export default createMicrogame({
 			return ctx.vec2(ctx.rand(20, ctx.width() - 20), ctx.rand(20, ctx.height() - 20));
 		};
 
+		const getApplePosRand = () => {
+			return ctx.vec2(ctx.rand(20, ctx.width() - 20), ctx.rand(100, ctx.height() - 20));
+		};
+
 		const trunkPos = ctx.vec2(649, 584);
 
 		const prohibitedApplePositions = [ctx.center(), trunkPos, trunkPos.sub(0, 140), trunkPos.sub(0, 250), trunkPos.sub(0, 300)]; // { x, y }
@@ -71,7 +75,7 @@ export default createMicrogame({
 
 		function getRandApplePos() {
 			for (let i = 0; i < MAX_ATTEMPTS; i++) {
-				const candidate = getRandomPos();
+				const candidate = getApplePosRand();
 
 				if (isValid(candidate)) {
 					prohibitedApplePositions.push(candidate);

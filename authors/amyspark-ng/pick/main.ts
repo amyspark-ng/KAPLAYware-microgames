@@ -56,6 +56,7 @@ export default createMicrogame({
 			ctx.anchor("top"),
 			ctx.pos(ctx.center().x, -10),
 			ctx.z(3),
+			ctx.scale(),
 		]);
 
 		const nosebot = ctx.add([
@@ -136,7 +137,7 @@ export default createMicrogame({
 
 		hand.onUpdate(() => {
 			if (picked) return;
-			const wave = ctx.wave(50, ctx.width() - 50, ctx.time() * ctx.speed);
+			const wave = ctx.wave(50, ctx.width() - 50, ctx.time() * ctx.speed * 1.2);
 			hand.pos.x = ctx.lerp(hand.pos.x, wave, 0.5);
 		});
 
@@ -162,7 +163,7 @@ export default createMicrogame({
 					}
 				});
 
-				ctx.wait(0.5 / ctx.speed, () => {
+				ctx.wait(0.1 / ctx.speed, () => {
 					ctx.wait(1 / ctx.speed, () => {
 						nosetop.frame = 2;
 						nosebot.frame = 2;
@@ -198,7 +199,7 @@ export default createMicrogame({
 								}),
 							]);
 
-							splatter.emit(ctx.randi(15, 25));
+							splatter.emit(ctx.randi(30, 40));
 							splatter.onEnd(() => splatter.destroy());
 
 							ctx.wait(0.5 / ctx.speed, () => {
@@ -237,6 +238,7 @@ export default createMicrogame({
 		const ev = fingerCol.onCollide("col", (colObj) => {
 			ev.cancel();
 			if (colObj == noseColMiddle) {
+				ctx.tween(ctx.vec2(1.1), ctx.vec2(1), 0.35 / ctx.speed, (p) => nosetop.scale = p, ctx.easings.easeOutQuint);
 				ctx.setResult("lose");
 				ctx.playSound("pick", { detune: ctx.rand(-200, -100) });
 				nosetop.frame = 2;
@@ -244,6 +246,7 @@ export default createMicrogame({
 				sneezeAndSniff();
 			}
 			else {
+				ctx.tween(ctx.vec2(1.1), ctx.vec2(1), 0.35 / ctx.speed, (p) => nosetop.scale = p, ctx.easings.easeOutQuint);
 				ctx.setResult("win");
 				ctx.playSound("pick", { detune: ctx.rand(-100, 100) });
 				ctx.wait(0.25 / ctx.speed, () => {
@@ -322,8 +325,8 @@ export default createMicrogame({
 								});
 							}
 
-							for (let i = 0; i < ctx.randi(3, 4); i++) {
-								ctx.wait(ctx.rand(ctx.rand(0.05, 0.1) * i + 1), () => {
+							for (let i = 0; i < ctx.randi(4, 6); i++) {
+								ctx.wait(ctx.rand(ctx.rand(0.1) * i + 1), () => {
 									const flower = ctx.add([
 										ctx.sprite("flower"),
 										ctx.pos(getRandomPos()),

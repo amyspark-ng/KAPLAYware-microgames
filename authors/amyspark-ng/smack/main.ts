@@ -105,7 +105,7 @@ export default createMicrogame({
 			ctx.pos(60, 350),
 			ctx.anchor("left"),
 			ctx.z(1),
-			ctx.area({ scale: ctx.vec2(1.05, 1), isSensor: true }),
+			ctx.area({ scale: ctx.vec2(1.1, 1), offset: ctx.vec2(-60, 0), isSensor: true }),
 			"tv",
 		]);
 
@@ -147,10 +147,11 @@ export default createMicrogame({
 			}
 		});
 
-		hand.onCollide("tv", () => {
+		tv.onHover(() => {
 			if (ctx.getResult() != undefined) return;
-			hits++;
-			if (ctx.mouseDeltaPos().x < (timesPlayed > 2 ? -60 : -40)) {
+			const deltaNeeded = timesPlayed < 2 ? -50 : -65;
+			if (ctx.mouseDeltaPos().x < deltaNeeded) {
+				hits++;
 				ctx.shake(hits);
 				ctx.playSound("box", { speed: 2, detune: ctx.rand(-100) + 25 * hits });
 				leftAntenna.angle += ctx.rand(-30, 30);

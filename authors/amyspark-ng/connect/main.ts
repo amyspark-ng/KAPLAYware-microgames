@@ -66,7 +66,6 @@ export default createMicrogame({
 			ctx.Color.fromHex("#cc425e"),
 			ctx.Color.fromHex("#ffb879"),
 			ctx.Color.fromHex("#fcef8d"),
-			ctx.Color.fromHex("#6bc96c"),
 			ctx.Color.fromHex("#5ba675"),
 			ctx.Color.fromHex("#8db7ff"),
 			ctx.Color.fromHex("#ee8fcb"),

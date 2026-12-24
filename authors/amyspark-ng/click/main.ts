@@ -142,8 +142,9 @@ export default createMicrogame({
 	},
 	start(ctx) {
 		ctx.playMusic("music", { speed: ctx.speed });
+		const timesPlayed = ctx.getRoundData() ?? 1;
 
-		const SCORE_TO_WIN = Math.round(ctx.randi(15, 30) / ctx.speed);
+		const SCORE_TO_WIN = Math.round((10 + (ctx.rand(2, 5) * timesPlayed)) / ctx.speed);
 		let score = 0;
 		let power = 1;
 		let spinspeed = ctx.speed;
@@ -358,7 +359,8 @@ export default createMicrogame({
 				});
 			}
 
-			ctx.wait(1.5 / ctx.speed, () => {
+			ctx.wait(2 / ctx.speed, () => {
+				ctx.setRoundData(ctx.getRoundData() ? ctx.getRoundData() + 1 : 1);
 				ctx.finishGame();
 			});
 		});

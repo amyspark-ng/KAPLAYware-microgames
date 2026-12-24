@@ -325,7 +325,7 @@ export default createMicrogame({
 			playerStrokes.forEach((pts) => {
 				ctx.drawLines({
 					pts: pts,
-					width: 2,
+					width: 3,
 				});
 			});
 

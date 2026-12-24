@@ -142,6 +142,7 @@ export default createMicrogame({
 			}
 
 			colCheck.onCollide("fly", (fly) => {
+				if (ctx.getResult() != undefined) return;
 				if (fly.pos.dist(lastHitPos) > 100) {
 					fly.trigger("dead");
 					addAction();
@@ -149,6 +150,7 @@ export default createMicrogame({
 			});
 
 			colCheck.onCollide("framedpicture", (framedpicture) => {
+				if (ctx.getResult() != undefined) return;
 				if (framedpicture.frame == 0 && 8 - ctx.timeLeft() > 0) {
 					addAction();
 					framedpicture.frame = 1;
@@ -162,6 +164,7 @@ export default createMicrogame({
 			});
 
 			colCheck.onCollide("vase", (vase) => {
+				if (ctx.getResult() != undefined) return;
 				if (vase.frame == 0 && 8 - ctx.timeLeft() > 2) {
 					addAction();
 					vase.frame = 1;
@@ -170,6 +173,7 @@ export default createMicrogame({
 			});
 
 			colCheck.onCollide("lightbulb", (bulb) => {
+				if (ctx.getResult() != undefined) return;
 				if (bulb.frame == 0 && 8 - ctx.timeLeft() > 4) {
 					addAction();
 					bulb.frame = 1;
