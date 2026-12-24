@@ -11,7 +11,12 @@ export function createMicrogameLoader(): MicrogameLoaders {
 	// Invalid glob import syntax: Could only use literals
 	// the path is relative to the file it's done in
 	if (IS_TESTER) return import.meta.glob<{ default: Microgame; }>("../../../authors/*/*/main.{js,ts}");
-	else return import.meta.glob<{ default: Microgame; }>("../../../../microgames/authors/*/*/main.{js,ts}");
+	else {
+		if (import.meta.env.ONLY_BASE) {
+			return import.meta.glob<{ default: Microgame; }>("../../../../microgames/authors/amyspark-ng/*/main.{js,ts}");
+		}
+		return import.meta.glob<{ default: Microgame; }>("../../../../microgames/authors/*/*/main.{js,ts}");
+	}
 }
 
 /**

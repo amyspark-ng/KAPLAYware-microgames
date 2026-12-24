@@ -11,4 +11,5 @@ interface ImportMetaEnv {
 	readonly NEWGROUNDS_ENC_KEY: string;
 	readonly NEWGROUNDS_SCORE_BOARD_ID: string;
 	readonly INITIAL_SCENE: string;
+	readonly ONLY_BASE: boolean;
 }
