@@ -9,11 +9,73 @@ import { getGameKey } from "./utils.ts";
 // # LOADING CURSOR #
 k.loadCursor("sprites/cursors.png");
 k.loadCrew("sprite", "kaboom", "@kaboom");
+k.loadCrew("sprite", "cross_mark", "@cross_mark");
 
 // # LOADING THE ASSETS#
 k.loadRoot("./"); // A good idea for Itch.io publishing later
-k.loadBitmapFont("happy", "fonts/happy.png", 28, 37);
-k.loadBitmapFont("happy-o", "fonts/happy-o.png", 36, 45);
+k.loadFont("happy", "fonts/Happy.ttf", {
+	filter: "nearest",
+	size: 37,
+});
+
+k.loadFont("happy-o", "fonts/Happy.ttf", {
+	outline: { width: 4, color: k.mulfok.VOID_VIOLET },
+	filter: "nearest",
+	size: 45,
+});
+
+k.loadSprite("inputpromptcircle", "sprites/inputprompts/circle.png");
+k.loadSpriteAtlas("sprites/inputprompts/inputprompts.png", {
+	"arrowkeys": {
+		"x": 0,
+		"y": 0,
+		"sliceX": 1,
+		"sliceY": 1,
+		"width": 208,
+		"height": 224,
+	},
+	"keysspace": {
+		"x": 208,
+		"y": 0,
+		"sliceX": 1,
+		"sliceY": 1,
+		"width": 208,
+		"height": 224,
+	},
+	"mouse": {
+		"x": 416,
+		"y": 0,
+		"sliceX": 1,
+		"sliceY": 1,
+		"width": 208,
+		"height": 224,
+	},
+	"space": {
+		"x": 624,
+		"y": 0,
+		"sliceX": 1,
+		"sliceY": 1,
+		"width": 208,
+		"height": 224,
+	},
+	"keyboard": {
+		"x": 832,
+		"y": 0,
+		"sliceX": 1,
+		"sliceY": 1,
+		"width": 208,
+		"height": 224,
+	},
+	"all": {
+		"x": 1040,
+		"y": 0,
+		"sliceX": 1,
+		"sliceY": 1,
+		"width": 208,
+		"height": 224,
+	},
+});
+
 k.loadSprite("plaque", "sprites/plaque.png");
 k.loadSprite("static", "sprites/static.png", {
 	sliceX: 2,

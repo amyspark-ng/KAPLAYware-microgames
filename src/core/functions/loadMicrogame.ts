@@ -1,4 +1,4 @@
-import { getLoadingRoot, IS_TESTER } from "../../paths.ts";
+import { getLoadingRoot } from "../../paths.ts";
 import Microgame from "../types/microgame.ts";
 import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import createLoadContext from "./createLoad.ts";

@@ -7,12 +7,18 @@ import { createMicroAct } from "../core/functions/MicroAct.ts";
 import GLOBAL_STATE from "../globalstate.ts";
 import { getGameKey } from "../utils.ts";
 import createMicrogameContext from "../core/functions/createContext.ts";
+import Microgame from "../core/types/microgame.ts";
 
-k.scene("game", () => {
+k.scene("game", (game: Microgame) => {
 	let state: "READY" | "PAUSED" | "PLAYING" | "YOU WIN!" | "YOU LOST" = "READY";
 	let paused = true;
 	let instructions = "";
 	let lastGameResult = undefined as "win" | "lose";
+
+	function turnInputToSprite(input: Microgame["input"]) {
+		if (input == "arrowkeys + space") return "keysspace";
+		else return input;
+	}
 
 	// SETS UP THE SCENES AND SUCH
 	const microScene = createMicroScene(k);
@@ -21,7 +27,7 @@ k.scene("game", () => {
 	const microAct = createMicroAct(k, microScene);
 	microAct.paused = true;
 
-	const microgame = GLOBAL_STATE.microgames.find((game) => getGameKey(game) == `${GLOBAL_STATE.AUTHOR}:${GLOBAL_STATE.ID}`);
+	const microgame = game ?? GLOBAL_STATE.microgames.find((game) => getGameKey(game) == `${GLOBAL_STATE.AUTHOR}:${GLOBAL_STATE.ID}`);
 	const gameKey = getGameKey(microgame);
 	const authorInfo = GLOBAL_STATE.authors[microgame.authorId];
 	// setup needed for microgame
@@ -29,7 +35,7 @@ k.scene("game", () => {
 	// TODO: do a step by step guide of functions to run when re-starting a game and what needs to be prepped
 	function startGame() {
 		state = "READY";
-		instructions = `Press ENTER or CLICK to play!\nR to restart`;
+		instructions = `Press ENTER or CLICK to play!\nR to restart\nESC to choose!`;
 		lastGameResult = undefined;
 
 		// setup the game
@@ -41,6 +47,7 @@ k.scene("game", () => {
 		else if (typeof Array.isArray(microgame.bgColor)) microAct.root.color = k.Color.fromArray(microgame.bgColor as [number, number, number]);
 		else if (typeof microgame.bgColor == "function") microAct.root.color = microgame.bgColor(microAct.ctx);
 		k.getGameCursor().hide = microgame.hideCursor;
+		k.setGravity(0);
 		microgame.start(microAct.ctx);
 		// bomb's conductor doesn't need to be paused because it's a child of microAct.root
 		if (!microgame.disableBomb) setupExplosive(microAct, microDirector, microgame.duration);
@@ -64,7 +71,7 @@ k.scene("game", () => {
 			microAct.channel.clearAll();
 			lastGameResult = result;
 			state = result == "win" ? "YOU WIN!" : "YOU LOST";
-			instructions = `Press "ENTER" or "CLICK" to restart!`;
+			instructions = `Press "ENTER" or "CLICK" to restart!\nPress "ESC" to choose!`;
 			// when it's over you press so the game restarts
 			const ev = k.onButtonPress("accept", () => {
 				ev.cancel();
@@ -137,11 +144,26 @@ k.scene("game", () => {
 			pos: k.center().sub(0, 90),
 		});
 
+		// input
+		k.drawSprite({
+			sprite: "inputpromptcircle",
+			anchor: "center",
+			scale: k.vec2(0.35),
+			pos: k.center().sub(200, 20),
+		});
+
+		k.drawSprite({
+			sprite: turnInputToSprite(microgame.input),
+			anchor: "center",
+			scale: k.vec2(0.35),
+			pos: k.center().sub(200, 25),
+		});
+
 		k.drawText({
 			text: "Input: " + microgame.input,
 			anchor: "center",
 			scale: k.vec2(0.6),
-			pos: k.center().sub(0, 50),
+			pos: k.center().add(0, -40),
 		});
 
 		k.drawText({
@@ -154,8 +176,9 @@ k.scene("game", () => {
 		k.drawText({
 			text: instructions,
 			anchor: "center",
+			lineSpacing: -20,
 			align: "center",
-			pos: k.center().add(0, 70),
+			pos: k.center().add(0, 85),
 			scale: k.vec2(0.5),
 		});
 
@@ -270,9 +293,7 @@ k.scene("game", () => {
 			}
 		}
 		else {
-			// TODO: make it so sends you to another scene, it zooms out of the current screen
-			// and then it shows like a grid of the icons, and you can like choose
-			// k.go("choose")
+			k.go("choose", microgame);
 		}
 	});
 
