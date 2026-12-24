@@ -152,6 +152,7 @@ export const gameAPIs = [
 	"tween",
 	"loop",
 	"wait",
+	"nextFrame",
 
 	// events
 	"onUpdate",

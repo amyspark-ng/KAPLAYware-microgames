@@ -7,6 +7,7 @@ import PKAPLAYCtx from "../types/pluggedKaplay.ts";
 import { MicroAct } from "./MicroAct.ts";
 import { MicroDirector } from "./MicroDirector.ts";
 import { MicroScene } from "./MicroScene.ts";
+import { ConductorOpt, createConductor } from "../objects/conductor.ts";
 
 /**
  * Returns a {@link MicrogameContext `MicrogameContext`}
@@ -76,6 +77,8 @@ export function createMicrogameContext(k: PKAPLAYCtx, microScene: MicroScene, mi
 		},
 
 		timer: (maxLoopsPerFrame) => microAct.root.add([k.timer(maxLoopsPerFrame)]).c("timer") as TimerComp,
+		nextFrame: (action) => microAct.root.wait(0, () => action()),
+		createConductor: (opt: ConductorOpt) => createConductor(this, opt),
 
 		getCamRot: () => microAct.microScene.camera.angle,
 		setCamRot: (val: number) => microAct.microScene.camera.angle = val,

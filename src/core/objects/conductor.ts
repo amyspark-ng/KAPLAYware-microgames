@@ -20,6 +20,12 @@ export type Conductor = {
 	onUpdate: GameObj["onUpdate"];
 };
 
+export type ConductorOpt = {
+	bpm?: number;
+	parent?: GameObj;
+	paused?: boolean;
+};
+
 /**
  * Creates a {@link Conductor `Conductor`}
  * @param microAct
@@ -28,7 +34,7 @@ export type Conductor = {
  * @param startPaused
  * @returns Conductor
  */
-export function createConductor(ctx: MicrogameContext, opt?: { bpm?: number; parent?: GameObj; paused?: boolean; }): Conductor {
+export function createConductor(ctx: MicrogameContext, opt?: ConductorOpt): Conductor {
 	opt = opt ?? {};
 	let bpm = opt.bpm ?? 140;
 	let currentBeat = -1;

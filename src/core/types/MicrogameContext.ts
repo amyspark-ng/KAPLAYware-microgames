@@ -1,6 +1,7 @@
 import { gameAPIs } from "../api.ts";
 import { MicroDirector } from "../functions/MicroDirector.ts";
 import PKAPLAYCtx from "./pluggedKaplay.ts";
+import { Conductor, ConductorOpt } from "../objects/conductor.ts";
 
 /** KAPLAYCtx modified for the context of Microgame developing */
 export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
@@ -98,6 +99,14 @@ export type MicrogameContext = Pick<PKAPLAYCtx, typeof gameAPIs[number]> & {
 	 * Get the sprite of the existing game cursor.
 	 */
 	getCursor(): "cursor" | "pointer" | "down" | "like";
+	/**
+	 * Creates a {@link Conductor `Conductor`}
+	 * @param bpm
+	 * @param parent
+	 * @param startPaused
+	 * @returns Conductor
+	 */
+	createConductor: (opt: ConductorOpt) => Conductor;
 	/**
 	 * A controller for the function of running out of time.
 	 * @param action The function that will run when you run out of time.
